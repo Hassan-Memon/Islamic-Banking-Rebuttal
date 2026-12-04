@@ -1,0 +1,42 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap">
+  <link rel="stylesheet" href="{% static 'library/admin-rtl.css' %}">
+{% endblock %}
+
+{% block content %}
+{% if page_obj %}
+<div class="desk-bar">
+  <strong>{{ page_obj.book.title_ur }}</strong>
+  <span>PDF p.{{ page_obj.number }} / {{ total_pages }}{% if page_obj.printed_number %} · printed {{ page_obj.printed_number }}{% endif %}</span>
+  <span class="desk-status desk-status--{{ page_obj.status }}">{{ page_obj.get_status_display }}</span>
+  {% if page_obj.doubt_count %}<span class="desk-doubts">{{ page_obj.doubt_count }} doubt mark(s) — search the text for [?]</span>{% endif %}
+  <span class="desk-nav">
+    {% if prev_url %}<a class="button" href="{{ prev_url }}">← Prev</a>{% endif %}
+    {% if next_url %}<a class="button" href="{{ next_url }}">Next →</a>{% endif %}
+  </span>
+</div>
+<div class="desk">
+  <div class="desk-scan">
+    <img src="{{ scan_url }}" alt="Scan of page {{ page_obj.number }}" loading="eager">
+  </div>
+  <div class="desk-form">
+    {{ block.super }}
+  </div>
+</div>
+{% else %}
+  {{ block.super }}
+{% endif %}
+{% endblock %}
+
+{% block submit_buttons_bottom %}
+<div class="submit-row">
+  <input type="submit" value="✓ Verify &amp; next page" class="default" name="_verify_next">
+  <input type="submit" value="Save &amp; next page" name="_save_next">
+  <input type="submit" value="Save" name="_continue">
+</div>
+{% endblock %}

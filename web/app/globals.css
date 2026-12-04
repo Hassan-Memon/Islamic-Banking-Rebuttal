@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/*
+ * Theme. Paper-and-ink reading surface, one deep teal-green accent (from the book cover).
+ * Two voices: اقتباس (quoted text under discussion) = cool slate-blue; جائزہ (review) = warm green.
+ * Voices are also distinguished by label and position, never by colour alone.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --paper: #fbf8f1;
+  --paper-2: #f3eee2;
+  --ink: #1f2421;
+  --ink-soft: #4a524d;
+  --muted: #7a817c;
+  --rule: #e2dccd;
+  --accent: #0f5f55;
+  --accent-soft: #d9ebe6;
+  --gold: #a8893f;
+
+  --source-bg: #eef3f8;
+  --source-rule: #5b7a99;
+  --source-ink: #2b3f55;
+  --review-bg: #eef6ef;
+  --review-rule: #2f7d4f;
+  --review-ink: #1e4630;
+  --arabic-bg: #fbf6ea;
+  --arabic-ink: #3b2f1e;
+}
+
+[data-theme="dark"] {
+  --paper: #121614;
+  --paper-2: #1a201d;
+  --ink: #e8e6df;
+  --ink-soft: #c2c5bf;
+  --muted: #8d948f;
+  --rule: #2c3430;
+  --accent: #5fc0ae;
+  --accent-soft: #173832;
+  --gold: #c9aa5e;
+
+  --source-bg: #172230;
+  --source-rule: #7d9cbc;
+  --source-ink: #d3dfec;
+  --review-bg: #15261b;
+  --review-rule: #5fae7d;
+  --review-ink: #d4ecd9;
+  --arabic-bg: #211d14;
+  --arabic-ink: #eadcbd;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --font-urdu: var(--font-nastaliq), "Jameel Noori Nastaleeq", serif;
+  --font-arabic: var(--font-amiri), "Traditional Arabic", serif;
+  --font-latin: var(--font-inter), system-ui, sans-serif;
+
+  /* Nastaliq's tall ascenders/descenders overlap at Tailwind's default (Latin) line-heights. */
+  --text-xs--line-height: 2;
+  --text-sm--line-height: 2.1;
+  --text-base--line-height: 2.25;
+  --text-lg--line-height: 2.2;
+  --text-xl--line-height: 2.2;
+  --text-2xl--line-height: 2.2;
+  --text-3xl--line-height: 2.2;
+  --text-4xl--line-height: 2.1;
+  --text-5xl--line-height: 2.1;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  scroll-padding-top: 5rem;
+}
+
+body {
+  font-family: var(--font-urdu);
+  font-size: 1.0625rem;
+  line-height: 2.25; /* Nastaliq needs generous leading */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reader font-size control (set on <html data-size>) */
+html[data-size="sm"] .prose-ur { font-size: 1rem; }
+html[data-size="lg"] .prose-ur { font-size: 1.3rem; }
+
+/* Per-language body text. Urdu (Nastaliq) is the default above. */
+html[lang="ar"] body { font-family: var(--font-arabic); line-height: 2; font-size: 1.15rem; }
+html[lang="en"] body { font-family: var(--font-latin); line-height: 1.75; font-size: 1.0625rem; }
+html[lang="en"] {
+  /* Tailwind's text sizes carry Nastaliq-tuned line heights (see @theme); Latin needs less. */
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.6;
+  --text-base--line-height: 1.75;
+  --text-lg--line-height: 1.6;
+  --text-xl--line-height: 1.5;
+  --text-2xl--line-height: 1.4;
+  --text-3xl--line-height: 1.3;
+  --text-4xl--line-height: 1.25;
+  --text-5xl--line-height: 1.2;
+}
+html[lang="ar"] {
+  --text-2xl--line-height: 1.9;
+  --text-3xl--line-height: 1.8;
+  --text-4xl--line-height: 1.7;
+  --text-5xl--line-height: 1.6;
+}
+/* Urdu inside an English or Arabic page (the original under a translation). */
+html:not([lang="ur"]) [lang="ur"] { font-family: var(--font-urdu); line-height: 2.25; font-size: 1rem; }
+html:not([lang="en"]) [lang="en"] { font-family: var(--font-latin); line-height: 1.7; }
+
+/* Arabic quoted inside Urdu or English text (an Arabic page is Arabic throughout, so not there). */
+.font-arabic,
+:not(html)[lang="ar"]:not(html[lang="ar"] *) {
+  font-family: var(--font-arabic);
+  line-height: 2;
+  font-size: 1.12em;
+  color: var(--arabic-ink);
+}
+
+/* ── Voices ─────────────────────────────────────────────── */
+.voice {
+  position: relative;
+  border-inline-start: 4px solid;
+  border-radius: 0.5rem;
+  padding-block: 1rem;
+  padding-inline: 1.25rem 1rem;
+  margin-block: 1rem;
+}
+.voice-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  font-weight: 700;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  margin-bottom: 0.35rem;
+}
+.voice-source { background: var(--source-bg); border-color: var(--source-rule); color: var(--source-ink); }
+.voice-source .voice-label { background: var(--source-rule); color: var(--paper); }
+.voice-review { background: var(--review-bg); border-color: var(--review-rule); color: var(--review-ink); }
+.voice-review .voice-label { background: var(--review-rule); color: var(--paper); }
+/* Consecutive paragraphs of one reply read as a single continuous column, not separate boxes. */
+.voice-review + .voice-review {
+  margin-top: -1rem;
+  padding-top: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.voice-review:has(+ .voice-review) { border-end-start-radius: 0; border-end-end-radius: 0; }
+
+.arabic-block {
+  background: var(--arabic-bg);
+  border-block: 1px solid var(--gold);
+  padding: 0.9rem 1.1rem;
+  margin-block: 1rem;
+  border-radius: 0.25rem;
+  text-align: right;
+}
+.arabic-block .arabic-text { font-family: var(--font-arabic); font-size: 1.2rem; line-height: 2.1; color: var(--arabic-ink); }
+.arabic-block .gloss { margin-top: 0.4rem; font-style: italic; color: var(--ink-soft); text-align: start; }
+html[lang="en"] .arabic-block { text-align: left; }
+html[lang="en"] .arabic-block .arabic-text { text-align: right; }
+
+.cite {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.data-table { border-collapse: collapse; font-size: 0.95rem; }
+.data-table th, .data-table td { border: 1px solid var(--rule); padding: 0.25rem 0.75rem; text-align: center; }
+.data-table th { background: var(--paper-2); }
+
+/* Urdu pages: a translation shows only when the reader picks it (html[data-translation="en"|"ar"]). */
+html:not([data-translation="en"]) .translation-en,
+html:not([data-translation="ar"]) .translation-ar { display: none; }
+/* English/Arabic pages: the Urdu original shows only on request (html[data-original="on"]). */
+html:not([data-original="on"]) .original { display: none; }
+.original-label {
+  display: inline-block; font-size: 0.75rem; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 0 0.5rem; margin-bottom: 0.25rem;
+}
+
+/* Translation status notice on English/Arabic pages. */
+.notice {
+  font-size: 0.85rem; color: var(--ink-soft); background: var(--paper-2);
+  border-inline-start: 3px solid var(--gold); border-radius: 0.25rem; padding: 0.4rem 0.75rem;
+}
+
+/* "Copy with reference" — one small button at the block's top corner, quiet until hovered. */
+.block-body { position: relative; }
+.copy-btn {
+  position: absolute; inset-block-start: 0.35rem; inset-inline-end: 0.35rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.75rem; height: 1.75rem; border-radius: 0.375rem;
+  color: var(--muted); opacity: 0; transition: opacity 0.15s;
+}
+.block-body:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
+.copy-btn:hover { color: var(--accent); background: var(--paper-2); }
+.copy-btn[data-copied] { opacity: 1; color: var(--accent); }
+@media (hover: none) { .copy-btn { opacity: 0.6; } }
+
+/* Headings-only view ("صرف عنوانات") hides body blocks */
+[data-view="headings"] .block-body { display: none; }
+
+/* Focus visible for keyboard users */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }

@@ -1,0 +1,325 @@
+/**
+ * Languages of the site. Urdu is the original; English and Arabic are translations.
+ * URLs: /ur/…, /en/…, /ar/… (docs/PLAN.md §7). Every interface string lives here, so a page
+ * never mixes languages by accident.
+ */
+
+export const LANGS = ["ur", "en", "ar"] as const;
+export type Lang = (typeof LANGS)[number];
+
+export const isLang = (s: string): s is Lang => (LANGS as readonly string[]).includes(s);
+
+export const META: Record<Lang, { dir: "rtl" | "ltr"; name: string; ogLocale: string }> = {
+  ur: { dir: "rtl", name: "اردو", ogLocale: "ur_PK" },
+  en: { dir: "ltr", name: "English", ogLocale: "en_GB" },
+  ar: { dir: "rtl", name: "العربية", ogLocale: "ar_SA" },
+};
+
+/** Site path for a language: href("en", "/books/x/") → "/en/books/x/". */
+export function href(lang: Lang, path = "/"): string {
+  return `/${lang}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+const URDU_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+/** Numbers in the digits each language's readers expect. */
+export function digits(n: number | string, lang: Lang): string {
+  const set = lang === "ur" ? URDU_DIGITS : lang === "ar" ? ARABIC_DIGITS : null;
+  return set ? String(n).replace(/[0-9]/g, (d) => set[Number(d)]) : String(n);
+}
+
+type Dict = {
+  siteName: string;
+  tagline: string;
+  skip: string;
+  nav: { home: string; books: string; search: string; about: string };
+  navLabel: string;
+  langLabel: string;
+  footerAdabTitle: string;
+  footerAdab: string;
+  footerPages: string;
+  breadcrumb: string;
+  // home
+  searchPlaceholder: string;
+  searchButton: string;
+  chips: string[];
+  stats: { books: string; issues: string; arabic: string; references: string };
+  statsLabel: string;
+  booksHeading: string;
+  whatsHere: string;
+  features: { key: "books" | "search" | "method" | "adab"; title: string; text: string }[];
+  // books
+  libraryTitle: string;
+  libraryIntro: string;
+  libraryDescription: string;
+  issuesCount: (n: string) => string;
+  sectionsCount: (n: string, issues: string) => string;
+  by: string;
+  reviewOf: (title: string) => string;
+  startReading: string;
+  downloads: string;
+  downloadKinds: { pdf: string; docx: string };
+  downloadNote: string;
+  langNames: Record<Lang, string>;
+  alsoIn: string;
+  contents: string;
+  issuesOpen: (n: string) => string;
+  // reader
+  quotation: string;
+  review: string;
+  page: string;
+  full: string;
+  headingsOnly: string;
+  viewLabel: string;
+  prev: string;
+  next: string;
+  chapterIssues: string;
+  emptySection: string;
+  copy: string;
+  copied: string;
+  translationNotice: string;
+  staleNotice: string;
+  showTranslation: string;
+  translationOff: string;
+  showOriginal: string;
+  originalLabel: string;
+  untranslated: string;
+  // corrections
+  correction: { open: string; what: string; contact: string; send: string; sending: string; close: string; thanks: string; error: string };
+  // search
+  searchTitle: string;
+  searchDescription: string;
+  searchUnavailable: string;
+  results: (q: string, n: number) => string;
+  // about / 404
+  aboutTitle: string;
+  aboutDescription: string;
+  notFoundTitle: string;
+  notFoundText: string;
+  translationsOf: string;
+};
+
+export const DICT: Record<Lang, Dict> = {
+  ur: {
+    siteName: "اسلامی بینکاری — علمی جائزے",
+    tagline: "مفتی احمد ممتاز صاحب کی تحقیقات: مروجہ اسلامی بینکاری کے مسائل پر دلائل کی روشنی میں علمی جائزہ",
+    skip: "مواد پر جائیں",
+    nav: { home: "صفحۂ اول", books: "کتب خانہ", search: "تلاش", about: "تعارف" },
+    navLabel: "مرکزی",
+    langLabel: "زبان",
+    footerAdabTitle: "ادب و احترام",
+    footerAdab: "یہاں مقصود شخصیات نہیں بلکہ مسائل پر دلائل کی روشنی میں غور ہے۔ تمام اکابر کا احترام ملحوظ ہے۔ کسی عبارت میں غلطی نظر آئے تو ہر صفحے پر موجود «تصحیح بھیجیں» سے مطلع فرمائیں۔",
+    footerPages: "اہم صفحات",
+    breadcrumb: "راستہ",
+    searchPlaceholder: "کوئی لفظ یا عبارت لکھیں، مثلاً: سیکورٹی ڈپازٹ",
+    searchButton: "تلاش کریں",
+    chips: ["مضاربت", "اجارہ", "مرابحہ", "سیکورٹی ڈپازٹ", "التزامِ تصدق", "تکافل", "رأس المال"],
+    stats: { books: "کتب", issues: "مسائل", arabic: "عربی عبارات", references: "حوالہ جات" },
+    statsLabel: "اعداد و شمار",
+    booksHeading: "کتب",
+    whatsHere: "یہاں کیا ہے؟",
+    features: [
+      { key: "books", title: "کتب خانہ", text: "تمام کتب آن لائن، ہر مسئلہ الگ صفحے پر۔" },
+      { key: "search", title: "تلاش", text: "کسی بھی لفظ یا عبارت سے متعلقہ مقام تلاش کریں۔" },
+      { key: "method", title: "اسلوب", text: "پہلے اصل اقتباس، پھر اس پر دلائل کے ساتھ جائزہ۔" },
+      { key: "adab", title: "ادب و احترام", text: "بحث مسئلے پر ہے، شخصیات کا احترام ملحوظ ہے۔" },
+    ],
+    libraryTitle: "کتب خانہ",
+    libraryIntro: "کتابیں آن لائن پڑھیں — ہر مسئلہ الگ صفحے پر، فہرست اور حوالہ جات کے ساتھ۔",
+    libraryDescription: "مفتی احمد ممتاز صاحب کی کتب: آن لائن پڑھیں اور ڈاؤن لوڈ کریں۔",
+    issuesCount: (n) => `${n} مسائل`,
+    sectionsCount: (n, i) => `${n} عنوانات · ${i} مسائل`,
+    by: "تالیف",
+    reviewOf: (t) => `کتاب «${t}» کی عبارات پر دلائل کی روشنی میں علمی جائزہ`,
+    startReading: "پڑھنا شروع کریں",
+    downloads: "ڈاؤن لوڈ",
+    downloadKinds: { pdf: "PDF", docx: "Word" },
+    downloadNote: "Word فائل میں ہر صفحہ مطبوعہ کتاب کے اسی صفحے کے مطابق ہے۔",
+    langNames: { ur: "اردو", en: "انگریزی", ar: "عربی" },
+    alsoIn: "یہ کتاب ان زبانوں میں بھی:",
+    contents: "فہرستِ مضامین",
+    issuesOpen: (n) => `${n} مسائل`,
+    quotation: "اقتباس",
+    review: "جائزہ",
+    page: "صفحہ",
+    full: "مکمل",
+    headingsOnly: "صرف عنوانات",
+    viewLabel: "انداز",
+    prev: "→ سابقہ",
+    next: "اگلا ←",
+    chapterIssues: "اس باب کے مسائل",
+    emptySection: "اس حصے میں ابھی متن شامل نہیں۔",
+    copy: "حوالے کے ساتھ نقل کریں",
+    copied: "نقل ہو گیا",
+    translationNotice: "",
+    staleNotice: "",
+    showTranslation: "ترجمہ",
+    translationOff: "بغیر ترجمہ",
+    showOriginal: "",
+    originalLabel: "",
+    untranslated: "",
+    correction: {
+      open: "تصحیح بھیجیں", what: "کس عبارت میں کیا غلطی ہے؟", contact: "رابطہ (اختیاری)", send: "بھیجیں",
+      sending: "بھیجا جا رہا ہے…", close: "بند کریں", thanks: "جزاکم اللہ خیرا — آپ کی تصحیح موصول ہو گئی۔",
+      error: "ابھی نہیں بھیجا جا سکا، کچھ دیر بعد دوبارہ کوشش کریں۔",
+    },
+    searchTitle: "تلاش",
+    searchDescription: "تمام کتب میں کسی لفظ یا عبارت کی تلاش۔",
+    searchUnavailable: "تلاش کا انڈیکس ویب سائٹ کی تعمیر (build) کے بعد دستیاب ہوتا ہے۔",
+    results: (q, n) => `«${q}» کے لیے ${n ? `${digits(n, "ur")} نتائج` : "کوئی نتیجہ نہیں ملا"}`,
+    aboutTitle: "تعارف",
+    aboutDescription: "اس ویب سائٹ کا مقصد، اسلوب اور ادب و احترام کے اصول۔",
+    notFoundTitle: "صفحہ نہیں ملا",
+    notFoundText: "یہ صفحہ موجود نہیں یا منتقل ہو چکا ہے۔",
+    translationsOf: "ترجمے",
+  },
+  en: {
+    siteName: "Islamic Banking — Scholarly Reviews",
+    tagline: "The research of Mufti Ahmad Mumtaz: a scholarly review, on the evidence, of the issues in prevailing Islamic banking",
+    skip: "Skip to content",
+    nav: { home: "Home", books: "Library", search: "Search", about: "About" },
+    navLabel: "Main",
+    langLabel: "Language",
+    footerAdabTitle: "Courtesy and respect",
+    footerAdab: "The aim here is to weigh the issues on their evidence, not to discuss persons. All the senior scholars are held in respect. If you find an error in any passage, please tell us with “Send a correction” on every page.",
+    footerPages: "Pages",
+    breadcrumb: "Breadcrumb",
+    searchPlaceholder: "Type a word or phrase, e.g. security deposit",
+    searchButton: "Search",
+    chips: ["mudarabah", "ijarah", "murabahah", "security deposit", "iltizam al-tasadduq", "takaful", "riba"],
+    stats: { books: "Books", issues: "Issues", arabic: "Arabic texts", references: "References" },
+    statsLabel: "Figures",
+    booksHeading: "Books",
+    whatsHere: "What is here?",
+    features: [
+      { key: "books", title: "Library", text: "The books online, each issue on its own page." },
+      { key: "search", title: "Search", text: "Find any word or phrase across the books." },
+      { key: "method", title: "Method", text: "First the quoted passage, then the review with its evidence." },
+      { key: "adab", title: "Courtesy", text: "The discussion is about the issue; every scholar is respected." },
+    ],
+    libraryTitle: "Library",
+    libraryIntro: "Read the books online — each issue on its own page, with the contents and references.",
+    libraryDescription: "The books of Mufti Ahmad Mumtaz in English translation: read online and download.",
+    issuesCount: (n) => `${n} issues`,
+    sectionsCount: (n, i) => `${n} sections · ${i} issues`,
+    by: "By",
+    reviewOf: (t) => `A scholarly review, on the evidence, of passages of the book “${t}”`,
+    startReading: "Start reading",
+    downloads: "Downloads",
+    downloadKinds: { pdf: "PDF", docx: "Word" },
+    downloadNote: "In the Word files each page matches the same page of the printed book.",
+    langNames: { ur: "Urdu (original)", en: "English", ar: "Arabic" },
+    alsoIn: "This book is also available in:",
+    contents: "Contents",
+    issuesOpen: (n) => `${n} issues`,
+    quotation: "Quotation",
+    review: "Review",
+    page: "p.",
+    full: "Full text",
+    headingsOnly: "Headings only",
+    viewLabel: "View",
+    prev: "← Previous",
+    next: "Next →",
+    chapterIssues: "Issues in this chapter",
+    emptySection: "No text has been added to this section yet.",
+    copy: "Copy with reference",
+    copied: "Copied",
+    translationNotice: "Translated from the Urdu with AI assistance and checked against the original by a second reviewer. It has not yet been approved by a scholar; the Urdu original is authoritative.",
+    staleNotice: "The Urdu text was corrected after this translation — it may be outdated.",
+    showTranslation: "Translation",
+    translationOff: "Off",
+    showOriginal: "Show Urdu original",
+    originalLabel: "Urdu original",
+    untranslated: "Not yet translated — Urdu original shown.",
+    correction: {
+      open: "Send a correction", what: "Which passage has which error?", contact: "Contact (optional)", send: "Send",
+      sending: "Sending…", close: "Close", thanks: "Thank you — your correction has been received.",
+      error: "It could not be sent just now; please try again a little later.",
+    },
+    searchTitle: "Search",
+    searchDescription: "Search for a word or phrase across the translated books.",
+    searchUnavailable: "The search index is available after the site has been built.",
+    results: (q, n) => (n ? `${n} results for “${q}”` : `No results for “${q}”`),
+    aboutTitle: "About",
+    aboutDescription: "The purpose of this website, its method, and its principles of courtesy.",
+    notFoundTitle: "Page not found",
+    notFoundText: "This page does not exist or has moved.",
+    translationsOf: "Translations",
+  },
+  ar: {
+    siteName: "المصرفية الإسلامية — دراسات علمية",
+    tagline: "بحوث فضيلة الشيخ المفتي أحمد ممتاز: دراسة علمية لمسائل المصرفية الإسلامية السائدة في ضوء الأدلة",
+    skip: "انتقل إلى المحتوى",
+    nav: { home: "الرئيسية", books: "المكتبة", search: "البحث", about: "تعريف" },
+    navLabel: "الرئيسية",
+    langLabel: "اللغة",
+    footerAdabTitle: "الأدب والاحترام",
+    footerAdab: "المقصود هنا النظر في المسائل في ضوء الأدلة، لا الكلام في الأشخاص، مع حفظ مقام الأكابر جميعًا. وإن وجدتم خطأً في عبارة فأخبرونا عن طريق «إرسال تصحيح» في كل صفحة.",
+    footerPages: "صفحات",
+    breadcrumb: "مسار الصفحة",
+    searchPlaceholder: "اكتب كلمة أو عبارة، مثل: التأمين النقدي",
+    searchButton: "ابحث",
+    chips: ["المضاربة", "الإجارة", "المرابحة", "التأمين النقدي", "الالتزام بالتصدق", "التكافل", "الربا"],
+    stats: { books: "كتب", issues: "مسائل", arabic: "نصوص عربية", references: "مراجع" },
+    statsLabel: "أرقام",
+    booksHeading: "الكتب",
+    whatsHere: "ماذا في الموقع؟",
+    features: [
+      { key: "books", title: "المكتبة", text: "الكتب على الشبكة، وكل مسألة في صفحة مستقلة." },
+      { key: "search", title: "البحث", text: "ابحث عن أي كلمة أو عبارة في الكتب." },
+      { key: "method", title: "المنهج", text: "النص المقتبس أولًا، ثم التعقيب عليه بالأدلة." },
+      { key: "adab", title: "الأدب", text: "البحث في المسألة، مع احترام أهل العلم جميعًا." },
+    ],
+    libraryTitle: "المكتبة",
+    libraryIntro: "اقرأ الكتب على الشبكة — كل مسألة في صفحة مستقلة، مع الفهرس والمراجع.",
+    libraryDescription: "كتب فضيلة الشيخ المفتي أحمد ممتاز مترجمة إلى العربية: للقراءة والتنزيل.",
+    issuesCount: (n) => `${n} مسألة`,
+    sectionsCount: (n, i) => `${n} عنوانًا · ${i} مسألة`,
+    by: "تأليف",
+    reviewOf: (t) => `دراسة علمية في ضوء الأدلة لعبارات كتاب «${t}»`,
+    startReading: "ابدأ القراءة",
+    downloads: "التنزيل",
+    downloadKinds: { pdf: "PDF", docx: "Word" },
+    downloadNote: "في ملفات Word تطابق كل صفحةٍ الصفحةَ نفسها من الكتاب المطبوع.",
+    langNames: { ur: "الأردية (الأصل)", en: "الإنجليزية", ar: "العربية" },
+    alsoIn: "هذا الكتاب متاح أيضًا بـ:",
+    contents: "فهرس الموضوعات",
+    issuesOpen: (n) => `${n} مسألة`,
+    quotation: "الاقتباس",
+    review: "التعقيب",
+    page: "ص",
+    full: "النص كاملًا",
+    headingsOnly: "العناوين فقط",
+    viewLabel: "العرض",
+    prev: "→ السابق",
+    next: "التالي ←",
+    chapterIssues: "مسائل هذا الباب",
+    emptySection: "لم يُضف نصٌّ إلى هذا القسم بعد.",
+    copy: "انسخ مع المرجع",
+    copied: "تم النسخ",
+    translationNotice: "تُرجم عن الأردية بمساعدة الذكاء الاصطناعي، وراجعه على الأصل مراجعٌ ثانٍ، ولم يعتمده بعدُ أحدُ أهل العلم؛ والأصل الأردي هو المعتمد.",
+    staleNotice: "صُحّح النص الأردي بعد هذه الترجمة — فقد تكون قديمة.",
+    showTranslation: "الترجمة",
+    translationOff: "إخفاء",
+    showOriginal: "أظهر الأصل الأردي",
+    originalLabel: "الأصل الأردي",
+    untranslated: "لم يُترجم بعد — يُعرض الأصل الأردي.",
+    correction: {
+      open: "إرسال تصحيح", what: "ما الخطأ، وفي أي عبارة؟", contact: "وسيلة التواصل (اختياري)", send: "أرسل",
+      sending: "جارٍ الإرسال…", close: "إغلاق", thanks: "جزاكم الله خيرًا — وصلنا تصحيحكم.",
+      error: "تعذّر الإرسال الآن، فأعيدوا المحاولة بعد قليل.",
+    },
+    searchTitle: "البحث",
+    searchDescription: "البحث عن كلمة أو عبارة في الكتب المترجمة.",
+    searchUnavailable: "فهرس البحث متاح بعد بناء الموقع.",
+    results: (q, n) => (n ? `${digits(n, "ar")} نتيجة لـ «${q}»` : `لا نتائج لـ «${q}»`),
+    aboutTitle: "تعريف",
+    aboutDescription: "غاية هذا الموقع ومنهجه وآداب الحوار فيه.",
+    notFoundTitle: "الصفحة غير موجودة",
+    notFoundText: "هذه الصفحة غير موجودة أو نُقلت.",
+    translationsOf: "الترجمات",
+  },
+};
+
+export const t = (lang: Lang) => DICT[lang];

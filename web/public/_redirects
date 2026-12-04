@@ -1,0 +1,8 @@
+# Cloudflare Pages redirects. The site moved from /books/… (Urdu only) to /ur/…, /en/…, /ar/….
+/            /ur/                302
+/books       /ur/books/          301
+/books/*     /ur/books/:splat    301
+/search      /ur/search/         301
+/search/     /ur/search/         301
+/about       /ur/about/          301
+/about/      /ur/about/          301

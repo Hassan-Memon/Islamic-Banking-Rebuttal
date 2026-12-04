@@ -1,0 +1,74 @@
+# Full local stack: PostgreSQL + Django API/admin + static Next.js site.
+# Production uses Neon (Postgres) + Cloud Run (Django) + Cloudflare Pages — see docs/PLAN.md.
+#
+# Host ports are deliberately uncommon so this never clashes with other local projects
+# (3000/3010/5432/5433/8000/8010/9000/9200 are often taken). Override any of them in a root
+# `.env` file (see `.env.example`). All ports bind to 127.0.0.1 only.
+#
+#   docker compose up -d --build        # db → api (migrates) → web (builds site from the API, serves it)
+#   docker compose restart web          # rebuild the static site after editing content in admin
+name: ibr
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ibr
+      POSTGRES_USER: ibr
+      POSTGRES_PASSWORD: ibr-local-dev
+    ports:
+      - "127.0.0.1:${IBR_DB_PORT:-15433}:5432"
+    volumes:
+      - ibr_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ibr -d ibr"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-docker-only-not-secret}
+      DJANGO_DEBUG: "1"   # local http: keeps admin cookies non-secure so login works
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:${IBR_API_PORT:-18010},http://127.0.0.1:${IBR_API_PORT:-18010}
+      DATABASE_URL: postgres://ibr:ibr-local-dev@db:5432/ibr
+      BOOKS_DIR: /books
+      SITE_ORIGIN: http://localhost:${IBR_WEB_PORT:-13010}
+      API_INCLUDE_DRAFTS: ${API_INCLUDE_DRAFTS:-1}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      PORT: "8080"
+    volumes:
+      - ./books:/books   # book pages/scans stay on local disk, never baked into the image
+    command: >
+      sh -c "uv run --no-dev python manage.py migrate --noinput &&
+             uv run --no-dev gunicorn config.wsgi --bind 0.0.0.0:8080 --workers 2 --timeout 120"
+    ports:
+      - "127.0.0.1:${IBR_API_PORT:-18010}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/books')"]
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    environment:
+      IBR_API_URL: http://api:8080/api                                   # used by the build, inside docker
+      NEXT_PUBLIC_API_URL: http://localhost:${IBR_API_PORT:-18010}/api   # used by the browser
+      NEXT_PUBLIC_SITE_URL: http://localhost:${IBR_WEB_PORT:-13010}
+    ports:
+      - "127.0.0.1:${IBR_WEB_PORT:-13010}:3010"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ibr_pgdata:

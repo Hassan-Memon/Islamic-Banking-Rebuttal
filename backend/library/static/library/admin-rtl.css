@@ -1,0 +1,29 @@
+/* Urdu/Arabic editing in the Django admin. */
+.rtl-text,
+textarea[dir="rtl"],
+input[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Amiri", serif;
+  font-size: 17px;
+  line-height: 2.3;
+}
+textarea[dir="rtl"] { width: 100%; box-sizing: border-box; }
+
+/* Proofreading desk: scan left, text right, both scroll independently. */
+.desk-bar {
+  display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+  padding: .6rem .8rem; margin-bottom: .8rem;
+  background: var(--darkened-bg); border-radius: 6px;
+}
+.desk-nav { margin-inline-start: auto; display: flex; gap: .5rem; }
+.desk-status { padding: .15rem .5rem; border-radius: 4px; font-weight: 600; }
+.desk-status--draft { background: #fef3c7; color: #92400e; }
+.desk-status--verified { background: #d1fae5; color: #065f46; }
+.desk-doubts { color: #b45309; font-weight: 600; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.desk-scan { position: sticky; top: .5rem; max-height: calc(100vh - 1rem); overflow: auto;
+  border: 1px solid var(--hairline-color); border-radius: 6px; background: #fff; }
+.desk-scan img { width: 100%; height: auto; display: block; }
+.desk-form #page_form .form-row { padding: 6px 0; }
+@media (max-width: 1000px) { .desk { grid-template-columns: 1fr; } .desk-scan { position: static; max-height: none; } }
