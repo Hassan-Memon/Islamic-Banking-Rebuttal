@@ -60,6 +60,12 @@ class Work(models.Model):
         return self.title_ur
 
 
+class ReadingMode(models.TextChoices):
+    REVIEW = "review", "جائزہ / two-voice review"
+    PRIMER = "primer", "تعلیمی / primer (terms → principles → rulings)"
+    DOSSIER = "dossier", "تجزیہ / dossier (one contract, clause by clause)"
+
+
 class Book(models.Model):
     """A book published on the site."""
 
@@ -79,6 +85,10 @@ class Book(models.Model):
     description_ur = models.TextField(blank=True)
     cover_url = models.URLField(blank=True)
     pdf_url = models.URLField(blank=True)
+    reading_mode = models.CharField(
+        max_length=20, choices=ReadingMode.choices, default=ReadingMode.REVIEW,
+        help_text="Which reader layout the site uses for this book.",
+    )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
     order = models.PositiveIntegerField(default=0)
     history = HistoricalRecords()
@@ -171,6 +181,11 @@ class Section(models.Model):
     order = models.PositiveIntegerField(default=0)
     page_from = models.PositiveIntegerField(null=True, blank=True)
     page_to = models.PositiveIntegerField(null=True, blank=True)
+    template = models.CharField(
+        default="",
+        max_length=20, blank=True,
+        help_text="Layout hint set by `tag_templates` from the heading (term, reason, evidence, …). Layout only, never content.",
+    )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
     history = HistoricalRecords()
 

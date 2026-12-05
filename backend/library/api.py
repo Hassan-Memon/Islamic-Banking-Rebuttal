@@ -52,6 +52,7 @@ class BookSummary(Schema):
     reviews_work_title_ur: str | None = None
     reviews_work_title_en: str | None = None
     reviews_work_title_ar: str | None = None
+    reading_mode: str
     languages: list[str]
     files: list[BookFileOut]
 
@@ -116,6 +117,7 @@ class SectionNode(Schema):
     title_ur: str
     question_ur: str
     kind: str
+    template: str
     order: int
     parent_slug: str | None
     page_from: int | None

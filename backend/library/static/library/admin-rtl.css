@@ -27,3 +27,9 @@ textarea[dir="rtl"] { width: 100%; box-sizing: border-box; }
 .desk-scan img { width: 100%; height: auto; display: block; }
 .desk-form #page_form .form-row { padding: 6px 0; }
 @media (max-width: 1000px) { .desk { grid-template-columns: 1fr; } .desk-scan { position: static; max-height: none; } }
+
+/* Block roles in the admin list (same hues as the site) */
+.role { padding: 0 .5em; border-radius: 1em; font-weight: 700; }
+.role-source { background: #e8eef6; color: #2b3f55; }
+.role-review { background: #e6f2ea; color: #1e4630; }
+.role-arabic { background: #f7f0de; color: #5a4520; }

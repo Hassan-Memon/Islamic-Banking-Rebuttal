@@ -6,6 +6,10 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
+from django.conf import settings
+
+from .page_sync import sync_block
+from .quote_check import suspect_ids
 from .models import (
     Block, Book, BookFile, Correction, GlossaryTerm, Page, PageStatus, Person, Section, Translation, TranslationJob,
     Work,
@@ -16,6 +20,27 @@ admin.site.site_title = "IBR Admin"
 admin.site.index_title = "Content management"
 
 RTL = {"dir": "rtl", "class": "rtl-text"}
+
+ROLE_LABEL = {"source": "اقتباس", "review": "جائزہ", "arabic": "عربی", "heading": "عنوان", "note": "حاشیہ", "endorsement": "تقریظ", "citation": "حوالہ"}
+
+
+def site_url(block) -> str:
+    """The block on the public (static) site; SITE_ORIGIN defaults to the local preview."""
+    origin = (settings.SITE_ORIGIN or "http://127.0.0.1:3010").rstrip("/")
+    return f"{origin}/ur/books/{block.section.book.slug}/{block.section.slug}/#b-{block.id}"
+
+
+def report_sync(model_admin, request, block, problems):
+    """Tell the editor whether the page text was updated too (so a rebuild keeps the fix)."""
+    if problems:
+        model_admin.message_user(
+            request, f"Block {block.id} saved, but the page text was not updated ({'; '.join(problems)}). "
+            "Make the same change on the page, or a structure rebuild will undo it.", messages.WARNING)
+
+
+def sync_after_change(model_admin, request, block, old_role, old_text):
+    if block.role != old_role or block.text_ur != old_text:
+        report_sync(model_admin, request, block, sync_block(block, old_text if block.text_ur != old_text else None))
 
 
 class RTLMediaMixin:
@@ -193,6 +218,17 @@ class SectionAdmin(RTLMediaMixin, SimpleHistoryAdmin):
     def block_count(self, obj):
         return obj.n_blocks
 
+    def save_formset(self, request, form, formset, change):
+        """Inline block edits are written back to the page text (see library/page_sync.py)."""
+        if formset.model is not Block:
+            return super().save_formset(request, form, formset, change)
+        before = {b.pk: (b.role, b.text_ur) for b in Block.objects.filter(pk__in=[f.instance.pk for f in formset.forms if f.instance.pk])}
+        super().save_formset(request, form, formset, change)
+        for f in formset.forms:
+            b = f.instance
+            if b.pk in before and f.has_changed() and not f.cleaned_data.get("DELETE"):
+                sync_after_change(self, request, b, *before[b.pk])
+
     @admin.action(description="Publish selected sections")
     def publish(self, request, queryset):
         n = queryset.update(status="published")
@@ -212,18 +248,86 @@ class BlockTranslationInline(admin.StackedInline):
     extra = 0
 
 
+class SuspectQuoteFilter(admin.SimpleListFilter):
+    """Review paragraphs that read like an unmarked quotation (library/quote_check.py)."""
+
+    title = "possible unmarked quote"
+    parameter_name = "suspect"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "Possible unmarked quote (اقتباس shown as جائزہ)")]
+
+    def queryset(self, request, queryset):
+        if self.value() != "yes":
+            return queryset
+        ordered = Block.objects.select_related("section").order_by("section__book", "section__order", "order")
+        book = request.GET.get("section__book__id__exact")
+        if book:
+            ordered = ordered.filter(section__book_id=book)
+        return queryset.filter(pk__in=list(suspect_ids(ordered)))
+
+
 @admin.register(Block)
 class BlockAdmin(RTLMediaMixin, SimpleHistoryAdmin):
-    list_display = ("short_text", "role", "section", "page_from")
-    list_filter = ("role", "section__book")
-    list_select_related = ("section",)
+    list_display = ("short_text", "role_label", "previous", "section", "page_from", "links")
+    list_filter = (SuspectQuoteFilter, "role", "section__book")
+    list_select_related = ("section", "section__book")
+    list_per_page = 50
     search_fields = ("search_text", "cite_ref")
     inlines = [BlockTranslationInline]
     raw_id_fields = ("section",)
+    actions = ["mark_source", "mark_review"]
 
     @admin.display(description="Text")
     def short_text(self, obj):
-        return format_html('<span dir="rtl" class="rtl-text">{}</span>', obj.text_ur[:90])
+        return format_html('<span dir="rtl" class="rtl-text">{}</span>', obj.text_ur[:140])
+
+    @admin.display(description="Role", ordering="role")
+    def role_label(self, obj):
+        return format_html('<b class="role role-{}">{}</b>', obj.role, ROLE_LABEL.get(obj.role, obj.role))
+
+    @admin.display(description="Previous paragraph (end)")
+    def previous(self, obj):
+        prev = Block.objects.filter(section_id=obj.section_id, order__lt=obj.order).order_by("-order").first()
+        if not prev:
+            return "—"
+        return format_html('<span dir="rtl" class="rtl-text" style="color:#666">…{} <i>[{}]</i></span>',
+                           prev.text_ur[-90:], ROLE_LABEL.get(prev.role, prev.role))
+
+    @admin.display(description="Open")
+    def links(self, obj):
+        page = Page.objects.filter(book=obj.section.book, number=obj.page_from).first()
+        page_link = format_html(' · <a href="{}">page + scan</a>', reverse("admin:library_page_change", args=[page.pk])) if page else ""
+        return format_html('<a href="{}" target="_blank" rel="noopener">on site</a>{}', site_url(obj), page_link)
+
+    def _set_role(self, request, queryset, role):
+        done, warned = 0, 0
+        for block in queryset.select_related("section__book"):
+            if block.role == role:
+                continue
+            block.role = role
+            block.save()
+            problems = sync_block(block)
+            done += 1
+            if problems:
+                warned += 1
+                report_sync(self, request, block, problems)
+        self.message_user(request, f"{done} blocks marked as {ROLE_LABEL[role]} ({done - warned} also fixed in the page text). "
+                          "Rebuild the site (npm run build in web/) to publish.")
+
+    @admin.action(description="Mark as اقتباس (quoted text)")
+    def mark_source(self, request, queryset):
+        self._set_role(request, queryset, "source")
+
+    @admin.action(description="Mark as جائزہ (the author's reply)")
+    def mark_review(self, request, queryset):
+        self._set_role(request, queryset, "review")
+
+    def save_model(self, request, obj, form, change):
+        old = Block.objects.filter(pk=obj.pk).values_list("role", "text_ur").first() if change else None
+        super().save_model(request, obj, form, change)
+        if old:
+            sync_after_change(self, request, obj, *old)
 
     def get_search_results(self, request, queryset, search_term):
         from .text import normalize_for_search
