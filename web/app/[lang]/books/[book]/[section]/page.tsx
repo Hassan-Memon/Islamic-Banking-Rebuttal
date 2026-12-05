@@ -19,6 +19,7 @@ import {
 } from "@/lib/api";
 import { digits, href, isLang, LANGS, t, type Lang } from "@/lib/i18n";
 import { normalizeForSearch } from "@/lib/normalize";
+import { ogImage } from "@/lib/og";
 import { SITE } from "@/lib/site";
 import { strip } from "@/lib/text";
 
@@ -68,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       canonical: href(lang, memberOf ? `/books/${book.slug}/${memberOf.lead.slug}/` : path),
       languages: { ...Object.fromEntries(langs.map((l) => [l, href(l, path)])), "x-default": href("ur", path) },
     },
-    openGraph: { type: "article", title },
+    openGraph: { type: "article", title, images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] },
   };
 }
 

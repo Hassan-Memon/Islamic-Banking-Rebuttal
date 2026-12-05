@@ -10,7 +10,9 @@
     "preview": "npx serve out -l 3010",
     "prebuild": "node -e \"require('fs').rmSync('.next/cache/fetch-cache',{recursive:true,force:true})\"",
     "fonts": "uv run --no-project --with fonttools --with brotli --with uharfbuzz python scripts/subset-fonts.py",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun",
+    "og": "node scripts/make-og-books.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.4.6",

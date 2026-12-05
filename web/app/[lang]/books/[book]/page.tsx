@@ -11,6 +11,7 @@ import {
   sectionHasLang,
 } from "@/lib/api";
 import { digits, href, isLang, LANGS, META, t, type Lang } from "@/lib/i18n";
+import { ogImage } from "@/lib/og";
 import { SITE } from "@/lib/site";
 
 type Params = { lang: string; book: string };
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title: bookTitle(book, lang),
     description: (lang === "ur" ? book.description_ur : "") || bookSubtitle(book, lang) || bookTitle(book, lang),
+    openGraph: { type: "book", title: bookTitle(book, lang), images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] },
     alternates: {
       canonical: href(lang, path),
       languages: { ...Object.fromEntries(langs.map((l) => [l, href(l, path)])), "x-default": href("ur", path) },

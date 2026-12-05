@@ -45,3 +45,7 @@ next-env.d.ts
 
 # Lighthouse CI reports (npm run lighthouse)
 /.lighthouseci/
+
+# Playwright
+/test-results/
+/playwright-report/
