@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Inter, Noto_Nastaliq_Urdu } from "next/font/google";
+import { Amiri, Inter } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import { ReaderControls } from "@/components/ReaderControls";
 import { href, isLang, LANGS, META, t, type Lang } from "@/lib/i18n";
+import { m } from "@/lib/i18n-modes";
+import { URDU_TEXT_FONT } from "@/lib/fonts.generated";
 import { SITE } from "@/lib/site";
 import "../globals.css";
 
-const nastaliq = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic"], weight: ["400", "700"] });
-const amiri = Amiri({ variable: "--font-amiri", subsets: ["arabic"], weight: ["400", "700"] });
+// Not preloaded: most pages open on Urdu text, and Arabic عبارات load it when they appear.
+const amiri = Amiri({ variable: "--font-amiri", subsets: ["arabic"], weight: ["400", "700"], preload: false });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const dynamicParams = false;
@@ -37,8 +39,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf8f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#121614" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf9f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1513" },
   ],
 };
 
@@ -53,14 +55,19 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const nav = [
     { href: href(lang), label: d.nav.home },
     { href: href(lang, "/books/"), label: d.nav.books },
+    { href: href(lang, "/masail/"), label: m(lang).masailTitle },
+    { href: href(lang, "/istilahat/"), label: m(lang).termsTitle },
     { href: href(lang, "/search/"), label: d.nav.search },
     { href: href(lang, "/about/"), label: d.nav.about },
   ];
 
   return (
-    <html lang={lang} dir={META[lang].dir} className={`${nastaliq.variable} ${amiri.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang={lang} dir={META[lang].dir} className={`${amiri.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+        {/* Urdu pages: start the (subset, ~0.8 MB, cached for a year) Nastaliq download before the CSS asks for it.
+            Text shows at once in a fallback font and switches when it arrives (font-display: swap). */}
+        {lang === "ur" && <link rel="preload" href={URDU_TEXT_FONT} as="font" type="font/woff2" crossOrigin="anonymous" />}
         {SITE.analyticsSrc && (
           <script defer src={SITE.analyticsSrc} data-domain={SITE.analyticsId || undefined} data-website-id={SITE.analyticsId || undefined} />
         )}
@@ -71,7 +78,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </a>
         <header className="sticky top-0 z-30 border-b border-rule bg-paper/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-2">
-            <Link href={href(lang)} className="flex items-center gap-2 text-lg font-bold text-accent whitespace-nowrap">
+            <Link href={href(lang)} aria-label={d.siteName} className="flex items-center gap-2 text-lg font-bold text-accent whitespace-nowrap">
               <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
                 <path d="M16 2l3.5 6.5L26 6l-2.5 6.5L30 16l-6.5 3.5L26 26l-6.5-2.5L16 30l-3.5-6.5L6 26l2.5-6.5L2 16l6.5-3.5L6 6l6.5 2.5z" fill="none" stroke="currentColor" strokeWidth="1.6" />
                 <circle cx="16" cy="16" r="4.5" fill="currentColor" />
@@ -87,11 +94,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             </nav>
             <div className="ms-auto flex items-center gap-3">
               <LanguageMenu lang={lang} />
-              <ReaderControls />
+              <ReaderControls searchHref={href(lang, "/search/")} />
             </div>
           </div>
           <nav aria-label={d.navLabel} className="md:hidden border-t border-rule">
-            <ul className="flex justify-around text-sm text-ink-soft">
+            <ul className="flex justify-around overflow-x-auto whitespace-nowrap text-sm text-ink-soft">
               {nav.map((n) => (
                 <li key={n.href}><Link href={n.href} className="block px-2 py-1 hover:text-accent">{n.label}</Link></li>
               ))}

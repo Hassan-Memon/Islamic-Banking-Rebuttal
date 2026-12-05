@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { BookOutline } from "@/components/BookOutline";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { AlternateLinks } from "@/components/LanguageMenu";
+import { DossierLanding, PrimerPath } from "@/components/ModeViews";
+import { ShowProgress } from "@/components/Progress";
 import {
   type BookExport, bookSubtitle, bookTitle, getBook, getBooksIn, personName, readableSections, reviewedTitle,
   sectionHasLang,
@@ -105,7 +107,7 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
         label={d.breadcrumb}
         items={[{ href: href(lang), label: d.nav.home }, { href: href(lang, "/books/"), label: d.nav.books }, { label: bookTitle(book, lang) }]}
       />
-      <header className="mt-6 rounded-2xl border border-rule bg-paper-2 p-6 md:p-8">
+      <header className="mt-6 rounded-2xl border border-rule bg-paper-2 p-6 md:p-8 [background-image:radial-gradient(circle_at_top_right,var(--accent-soft),transparent_60%)]">
         <h1 className="text-3xl md:text-4xl font-bold text-accent">{bookTitle(book, lang)}</h1>
         {subtitle && <p className="mt-2 text-ink-soft">{subtitle}</p>}
         {book.author && <p className="mt-3">{d.by}: {personName(book.author, lang)}</p>}
@@ -130,10 +132,24 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
           )}
         </div>
       </header>
+      {book.reading_mode === "primer" && (
+        <>
+          <PrimerPath book={book} lang={lang} />
+          <ShowProgress book={book.slug} />
+        </>
+      )}
+      {book.reading_mode === "dossier" && <DossierLanding book={book} lang={lang} />}
       <Downloads book={book} lang={lang} />
-      <div className="mt-10">
-        <BookOutline book={book} lang={lang} />
-      </div>
+      {book.reading_mode === "review" ? (
+        <div className="mt-10">
+          <BookOutline book={book} lang={lang} />
+        </div>
+      ) : (
+        <details className="mt-10 rounded-2xl border border-rule p-5">
+          <summary className="cursor-pointer font-bold text-accent">{d.contents}</summary>
+          <div className="mt-4"><BookOutline book={book} lang={lang} rootsOnly /></div>
+        </details>
+      )}
     </div>
   );
 }

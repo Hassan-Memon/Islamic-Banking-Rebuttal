@@ -25,7 +25,7 @@ export default async function SearchPage({ params }: PageProps<"/[lang]/search">
     <div className="mx-auto max-w-4xl px-4 py-6">
       <Breadcrumb label={d.breadcrumb} items={[{ href: href(lang), label: d.nav.home }, { label: d.searchTitle }]} />
       <h1 className="mt-6 text-3xl font-bold text-accent">{d.searchTitle}</h1>
-      <Suspense>
+      <Suspense fallback={<div className="mt-6 h-[5.25rem]" aria-hidden="true" />}>
         <SearchResults lang={lang} />
       </Suspense>
     </div>

@@ -9,6 +9,10 @@ import { CorrectionLink } from "@/components/CorrectionLink";
 import { AlternateLinks } from "@/components/LanguageMenu";
 import { DisplayToggle } from "@/components/TranslationToggle";
 import { ViewToggle } from "@/components/ViewToggle";
+import { DossierNav, GlossaryCards, PartOf, PrimerUnitBody, TplChip } from "@/components/ModeViews";
+import { MarkRead } from "@/components/Progress";
+import { ContinuousReader } from "@/components/ContinuousReader";
+import { primerUnit } from "@/lib/units";
 import {
   bookTitle, getBook, getBooksIn, neighbours, personName, readableSections, reviewedTitle, sectionHasLang,
   sectionTitle, translationOf,
@@ -37,7 +41,10 @@ async function load(params: Promise<Params>) {
   if (!book || !section || !book.languages.includes(lang) || !sectionHasLang(section, lang)) notFound();
   const path = `/books/${book.slug}/${section.slug}/`;
   const langs = LANGS.filter((l) => book.languages.includes(l) && sectionHasLang(section, l));
-  return { lang: lang as Lang, book, section, path, langs };
+  // Primer: a وجہ's page carries its whole unit; a member page points search engines to it.
+  const unit = book.reading_mode === "primer" ? primerUnit(book, section.slug) : null;
+  const memberOf = unit && unit.lead.slug !== section.slug ? unit : null;
+  return { lang: lang as Lang, book, section, path, langs, unit, memberOf };
 }
 
 /** Plain text of a block in the page language (for descriptions and the search index). */
@@ -49,15 +56,16 @@ function blockText(lang: Lang, b: { role: string; text_ur: string; translations:
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const { lang, book, section, path, langs } = await load(params);
+  const { lang, book, section, path, langs, memberOf } = await load(params);
   const first = section.blocks.find((b) => b.role !== "arabic" && b.role !== "heading");
   const description = strip(first ? blockText(lang, first) : "") || bookTitle(book, lang);
   const title = sectionTitle(section, lang);
   return {
     title: `${lang === "ur" && section.question_ur ? section.question_ur : title} — ${bookTitle(book, lang)}`,
     description: description.slice(0, 155),
+    ...(memberOf ? { robots: { index: false, follow: true } } : {}),
     alternates: {
-      canonical: href(lang, path),
+      canonical: href(lang, memberOf ? `/books/${book.slug}/${memberOf.lead.slug}/` : path),
       languages: { ...Object.fromEntries(langs.map((l) => [l, href(l, path)])), "x-default": href("ur", path) },
     },
     openGraph: { type: "article", title },
@@ -65,11 +73,19 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function SectionPage({ params }: { params: Promise<Params> }) {
-  const { lang, book, section, path, langs } = await load(params);
+  const { lang, book, section, path, langs, unit, memberOf } = await load(params);
   const d = t(lang);
-  const { prev, next } = neighbours(book, section.slug);
+  const mode = book.reading_mode;
+  const isLead = Boolean(unit && !memberOf);
+  const terms = section.template === "glossary"
+    ? book.sections.filter((s) => s.parent_slug === section.slug && s.template === "term")
+    : [];
+  // On a وجہ page the unit's members are already shown: "next" steps past them, and the list below leaves them out.
+  const { prev } = neighbours(book, section.slug);
+  const { next } = neighbours(book, isLead && unit ? (unit.members.at(-1)?.slug ?? section.slug) : section.slug);
   const parent = section.parent_slug ? book.sections.find((s) => s.slug === section.parent_slug) : undefined;
-  const children = book.sections.filter((s) => s.parent_slug === section.slug && sectionHasLang(s, lang));
+  const inUnit = new Set(isLead && unit ? unit.members.map((x) => x.slug) : []);
+  const children = book.sections.filter((s) => s.parent_slug === section.slug && sectionHasLang(s, lang) && !inUnit.has(s.slug));
   const reviewed = reviewedTitle(book, lang);
   const quotationLabel = reviewed ? `${d.quotation} — «${reviewed}»` : d.quotation;
   const laid = layoutBlocks(section.blocks);
@@ -127,14 +143,17 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
 
       <div className="mt-4 grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="order-2 lg:order-1">
-          <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+          <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto relative" data-outline-scroll="">
             <BookOutline book={book} lang={lang} current={section.slug} />
           </div>
         </aside>
 
-        <article className="order-1 lg:order-2 min-w-0" id="reader">
+        <article className="order-1 lg:order-2 min-w-0" id="reader" data-slug={section.slug}>
+          {/* data-chunk: what continuous reading copies from this page into the one being read (components/ContinuousReader.tsx). */}
+          <div data-chunk="" data-slug={section.slug} data-parent={section.parent_slug ?? ""} data-href={href(lang, path)}>
           <header className="border-b border-rule pb-4">
             {lang === "ur" && section.question_ur && <p className="text-accent">{section.question_ur}</p>}
+            {section.template && <TplChip tpl={section.template} lang={lang} />}
             <h1 className="text-2xl md:text-3xl font-bold">{title}</h1>
             <p className="mt-1 text-sm text-muted">
               {book.author && <>{d.by}: {personName(book.author, lang)} · </>}
@@ -147,7 +166,9 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
             </p>
             <AlternateLinks label={d.alsoIn} links={otherLangs.map((l) => ({ lang: l, href: href(l, path) }))} />
             {machine && <p className="notice mt-3">{d.translationNotice}</p>}
-            <div className="mt-3 flex flex-wrap items-center gap-3">
+            {memberOf && <PartOf unit={memberOf} book={book} lang={lang} />}
+            {mode === "dossier" && <DossierNav book={book} section={section} lang={lang} />}
+            <div className="mt-3 flex flex-wrap items-center gap-3" data-page-only="">
               <ViewToggle labels={{ group: d.viewLabel, full: d.full, headings: d.headingsOnly }} />
               {lang === "ur" && otherLangs.length > 0 && (
                 <DisplayToggle
@@ -171,21 +192,29 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
             {laid.map(({ block, mode, showLabel }) => (
               <BlockView key={block.id} block={block} mode={mode} showLabel={showLabel} quotationLabel={quotationLabel} lang={lang} labels={labels} />
             ))}
+            {isLead && unit && <PrimerUnitBody unit={unit} book={book} lang={lang} labels={labels} quotationLabel={quotationLabel} />}
+            {terms.length > 0 && <GlossaryCards book={book} terms={terms} lang={lang} />}
             {laid.length === 0 && children.length === 0 && <p className="text-muted">{d.emptySection}</p>}
           </div>
+          {mode === "primer" && <MarkRead book={book.slug} slugs={unit && isLead ? [section.slug, ...unit.members.map((x) => x.slug)] : [section.slug]} />}
 
-          {children.length > 0 && (
-            <nav aria-label={d.chapterIssues} className="mt-8 rounded-lg border border-rule p-4">
+          {children.length > 0 && terms.length === 0 && (
+            <nav aria-label={d.chapterIssues} className="chapter-list mt-8 rounded-lg border border-rule p-4">
               <p className="font-bold">{d.chapterIssues}</p>
               <ol className="mt-2 list-decimal space-y-1 pe-6 ps-6">
                 {children.map((c) => (
-                  <li key={c.slug}><Link className="hover:text-accent" href={link(c.slug)}>{sectionTitle(c, lang)}</Link></li>
+                  <li key={c.slug}><Link prefetch={false} className="hover:text-accent" href={link(c.slug)}>{sectionTitle(c, lang)}</Link></li>
                 ))}
               </ol>
             </nav>
           )}
 
-          <nav aria-label={`${d.prev} / ${d.next}`} className="mt-10 grid gap-4 sm:grid-cols-2">
+          </div>
+          <div id="continuation" />
+          <div id="continuation-end" aria-hidden="true" />
+          <ContinuousReader book={book.slug} nextLabel={nextOk ? `${d.next}: ${sectionTitle(nextOk, lang)}` : d.next} />
+
+          <nav aria-label={`${d.prev} / ${d.next}`} className="mt-10 grid gap-4 sm:grid-cols-2" data-pager="">
             {prevOk ? (
               <Link href={link(prevOk.slug)} className="rounded-lg border border-rule p-4 hover:border-accent">
                 <span className="text-sm text-muted">{d.prev}</span>
@@ -193,7 +222,7 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
               </Link>
             ) : <span />}
             {nextOk && (
-              <Link href={link(nextOk.slug)} className="rounded-lg border border-rule p-4 text-end hover:border-accent">
+              <Link href={link(nextOk.slug)} data-next="" className="rounded-lg border border-rule p-4 text-end hover:border-accent">
                 <span className="text-sm text-muted">{d.next}</span>
                 <span className="block">{sectionTitle(nextOk, lang)}</span>
               </Link>
@@ -201,8 +230,10 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
           </nav>
 
           <div data-pagefind-body hidden>
-            <span data-pagefind-meta="title">{title}</span>
-            <span data-pagefind-meta="book">{bookTitle(book, lang)}</span>
+            {/* Attribute form: metadata stays out of the indexed text and the result excerpts. */}
+            <span data-pagefind-meta={`title:${title}`} />
+            <span data-pagefind-meta={`book:${bookTitle(book, lang)}`} data-pagefind-filter={`book:${bookTitle(book, lang)}`} />
+            {section.template && <span data-pagefind-meta={`type:${section.template}`} />}
             {searchText}
           </div>
         </article>

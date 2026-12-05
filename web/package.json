@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "preview": "npx serve out -l 3010",
-    "prebuild": "node -e \"require('fs').rmSync('.next/cache/fetch-cache',{recursive:true,force:true})\""
+    "prebuild": "node -e \"require('fs').rmSync('.next/cache/fetch-cache',{recursive:true,force:true})\"",
+    "fonts": "uv run --no-project --with fonttools --with brotli --with uharfbuzz python scripts/subset-fonts.py",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -16,6 +18,8 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

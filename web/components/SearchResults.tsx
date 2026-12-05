@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DICT, type Lang } from "@/lib/i18n";
+import type { SectionTemplate } from "@/lib/api";
+import { DICT, digits, type Lang } from "@/lib/i18n";
+import { MODES } from "@/lib/i18n-modes";
 import { normalizeForSearch } from "@/lib/normalize";
 import { SearchBox } from "./SearchBox";
 
-type Hit = { url: string; title: string; book: string; excerpt: string };
+type Hit = { url: string; title: string; book: string; type: string; excerpt: string };
+type PagefindResult = { data: () => Promise<{ url: string; excerpt: string; meta: Record<string, string> }> };
 type Pagefind = {
-  search: (q: string) => Promise<{ results: { data: () => Promise<{ url: string; excerpt: string; meta: Record<string, string> }> }[] }>;
+  search: (q: string, opts?: { filters?: Record<string, string> }) => Promise<{ results: PagefindResult[] }>;
 };
 
 let pagefindPromise: Promise<Pagefind | null> | null = null;
@@ -25,9 +28,18 @@ function loadPagefind(): Promise<Pagefind | null> {
   return pagefindPromise;
 }
 
+const MAX = 60;
+
+/**
+ * People come here with a مسئلہ or a term, not a fragment of a narration. So results are grouped
+ * by book, each hit carries its section type (وجہ، قانون، تبصرہ…), and a chip row narrows to one book.
+ */
 export function SearchResults({ lang }: { lang: Lang }) {
   const d = DICT[lang];
-  const q = useSearchParams().get("q") ?? "";
+  const dm = MODES[lang];
+  const params = useSearchParams();
+  const q = params.get("q") ?? "";
+  const [book, setBook] = useState<string | null>(null);
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [unavailable, setUnavailable] = useState(false);
 
@@ -39,31 +51,61 @@ export function SearchResults({ lang }: { lang: Lang }) {
       if (!pf) return setUnavailable(true);
       // Urdu and Arabic pages are indexed in normalised form (lib/normalize.ts); so is the query.
       const res = await pf.search(lang === "en" ? q : normalizeForSearch(q, lang));
-      const data = await Promise.all(res.results.slice(0, 30).map((r) => r.data()));
+      const data = await Promise.all(res.results.slice(0, MAX).map((r) => r.data()));
       if (!cancelled) {
-        setHits(data.map((x) => ({ url: x.url, title: x.meta.title, book: x.meta.book, excerpt: x.excerpt })));
+        setHits(data.map((x) => ({ url: x.url, title: x.meta.title, book: x.meta.book, type: x.meta.type ?? "", excerpt: x.excerpt })));
+        setBook(null);
       }
     })();
     return () => { cancelled = true; };
   }, [q, lang]);
 
+  const books = hits ? [...new Map(hits.map((h) => [h.book, hits.filter((x) => x.book === h.book).length])).entries()] : [];
+  const shown = hits?.filter((h) => !book || h.book === book) ?? [];
+  const grouped = books.filter(([b]) => !book || b === book).map(([b]) => ({ b, items: shown.filter((h) => h.book === b) }));
+  const chip = "rounded-full border px-3 leading-8 text-sm";
+
   return (
     <div className="mt-6">
       <SearchBox key={q} action={`/${lang}/search/`} placeholder={d.searchPlaceholder} button={d.searchButton} initial={q} autoFocus={!q} />
+      {!q && <p className="mt-3 text-xs text-muted">{dm.shortcut.split("/")[0]}<kbd>/</kbd>{dm.shortcut.split("/")[1]}</p>}
       {unavailable && <p className="mt-6 text-muted">{d.searchUnavailable}</p>}
-      {q && hits && <p className="mt-6 text-sm text-muted">{d.results(q, hits.length)}</p>}
-      <ol className="mt-4 space-y-4">
-        {hits?.map((h) => (
-          <li key={h.url} className="rounded-xl border border-rule p-4 hover:border-accent">
-            <Link href={h.url} className="block">
-              <span className="block font-bold text-accent">{h.title}</span>
-              <span className="block text-xs text-muted">{h.book}</span>
-              {/* Excerpt HTML is produced by Pagefind from our own indexed text; it only adds <mark>. */}
-              <span className="mt-2 block text-sm text-ink-soft [&_mark]:bg-accent-soft [&_mark]:text-ink" dangerouslySetInnerHTML={{ __html: h.excerpt }} />
-            </Link>
-          </li>
-        ))}
-      </ol>
+      {q && hits && <p className="mt-6 text-sm text-muted" aria-live="polite">{d.results(q, hits.length)}</p>}
+
+      {books.length > 1 && (
+        <div role="group" aria-label={dm.filterBook} className="mt-3 flex flex-wrap gap-2">
+          <button type="button" aria-pressed={!book} onClick={() => setBook(null)}
+            className={`${chip} ${!book ? "border-accent bg-accent text-paper" : "border-rule hover:border-accent"}`}>
+            {dm.allBooks} · {digits(hits!.length, lang)}
+          </button>
+          {books.map(([b, n]) => (
+            <button key={b} type="button" aria-pressed={book === b} onClick={() => setBook(b)}
+              className={`${chip} ${book === b ? "border-accent bg-accent text-paper" : "border-rule hover:border-accent"}`}>
+              {b} · {digits(n, lang)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {grouped.map(({ b, items }) => (
+        <section key={b} className="mt-8" aria-label={b}>
+          <h2 className="border-b border-rule pb-1 font-bold text-ink-soft">{b} <span className="text-xs text-muted">({dm.inBook(digits(items.length, lang))})</span></h2>
+          <ol className="mt-3 space-y-3">
+            {items.map((h) => (
+              <li key={h.url}>
+                <Link prefetch={false} href={h.url} className="card block p-4">
+                  <span className="flex flex-wrap items-center gap-2">
+                    {h.type && dm.tpl[h.type as SectionTemplate] && <span className="tpl-chip" data-tpl={h.type}>{dm.tpl[h.type as SectionTemplate]}</span>}
+                    <span className="font-bold text-accent">{h.title}</span>
+                  </span>
+                  {/* Excerpt HTML is produced by Pagefind from our own indexed text; it only adds <mark>. */}
+                  <span className="mt-2 block text-sm text-ink-soft [&_mark]:rounded [&_mark]:bg-accent-soft [&_mark]:px-0.5 [&_mark]:text-ink" dangerouslySetInnerHTML={{ __html: h.excerpt }} />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
     </div>
   );
 }

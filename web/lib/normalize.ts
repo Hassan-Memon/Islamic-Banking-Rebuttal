@@ -47,3 +47,26 @@ function fold(text: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/**
+ * Urdu shown in Urdu letter forms. Some transcribed passages were typed with an Arabic keyboard
+ * (نه، هونا، كا، ميں), which Nastaliq draws in Arabic shapes. For display only, outside <ar> spans:
+ * ي ى → ی · ك → ک · ة → ۃ · tatweel dropped · Arabic-Indic ٤٥٦ → Urdu ۴۵۶ ·
+ * ه → ہ, except known aspirated (دو چشمی) words (بهی، تها، کچه، سمجه…), where it stands for ھ.
+ * A general rule cannot tell کہا from کھا, so the aspirated words are listed.
+ * The stored transcription is not changed (the Word files and the admin keep it as typed).
+ */
+const ASPIRATED_WORDS = /(?<![\u0600-\u06FF])(بهی|بهي|تها|تهی|تهي|تهے|کچه|كچه|سمجه|پهر|رکه|ركه|دیکه|ديكه|لکه|لكه|کهڑ|كهڑ)/g;
+const UR_FORMS: Record<string, string> = { "ي": "ی", "ى": "ی", "ك": "ک", "ة": "ۃ", "٤": "۴", "٥": "۵", "٦": "۶", "ـ": "" };
+
+function urduSegment(s: string): string {
+  return s
+    .replace(ASPIRATED_WORDS, (w) => w.replace("ه", "ھ"))
+    .replace(/[يىكة٤٥٦ـ]/g, (c) => UR_FORMS[c])
+    .replace(/ه/g, "ہ");
+}
+
+/** Text in Urdu letter forms, leaving <ar>…</ar> spans as they are. */
+export function urduForms(text: string): string {
+  return text.split(/(<ar>[\s\S]*?<\/ar>)/).map((part) => (part.startsWith("<ar>") ? part : urduSegment(part))).join("");
+}

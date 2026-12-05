@@ -34,3 +34,6 @@ next-env.d.ts
 .vscode/
 .DS_Store
 Thumbs.db
+
+# ── Source fonts (≈10 MB each; the subset woff2 in web/public/fonts is what ships) ──
+/web/fonts-src/
