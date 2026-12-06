@@ -1,52 +1,93 @@
 @import "tailwindcss";
+@import "./fonts.generated.css"; /* Jameel Noori Nastaleeq, subset — see scripts/subset-fonts.py */
 
 /*
  * Theme. Paper-and-ink reading surface, one deep teal-green accent (from the book cover).
- * Two voices: اقتباس (quoted text under discussion) = cool slate-blue; جائزہ (review) = warm green.
- * Voices are also distinguished by label and position, never by colour alone.
+ * Colours are OKLCH so the three themes keep the same hues at matched lightness.
+ * Voices and section types also carry a text label, never colour alone.
+ *   اقتباس (quoted text under discussion) = cool slate-blue · جائزہ (review) = green
+ *   حرمت کا عنصر = amber · قانون = indigo · عربی عبارت = gold rule
  */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --paper: #fbf8f1;
-  --paper-2: #f3eee2;
-  --ink: #1f2421;
-  --ink-soft: #4a524d;
-  --muted: #7a817c;
-  --rule: #e2dccd;
-  --accent: #0f5f55;
-  --accent-soft: #d9ebe6;
-  --gold: #a8893f;
+  --paper: oklch(98.4% 0.007 85);
+  --paper-2: oklch(95.6% 0.014 85);
+  --ink: oklch(23% 0.014 165);
+  --ink-soft: oklch(39% 0.014 165);
+  --muted: oklch(52% 0.012 165);
+  --rule: oklch(89.5% 0.016 85);
+  --accent: oklch(43% 0.085 172);
+  --accent-soft: oklch(94% 0.03 172);
+  --gold: oklch(60% 0.105 78);
 
-  --source-bg: #eef3f8;
-  --source-rule: #5b7a99;
-  --source-ink: #2b3f55;
-  --review-bg: #eef6ef;
-  --review-rule: #2f7d4f;
-  --review-ink: #1e4630;
-  --arabic-bg: #fbf6ea;
-  --arabic-ink: #3b2f1e;
+  --source-bg: oklch(96.4% 0.016 245);
+  --source-rule: oklch(54% 0.075 245);
+  --source-ink: oklch(31% 0.055 245);
+  --review-bg: oklch(96.6% 0.022 158);
+  --review-rule: oklch(50% 0.1 158);
+  --review-ink: oklch(29% 0.055 158);
+  --arabic-bg: oklch(97.2% 0.022 85);
+  --arabic-ink: oklch(30% 0.04 65);
+  --hurmat-bg: oklch(96.4% 0.032 65);
+  --hurmat-rule: oklch(62% 0.13 58);
+  --hurmat-ink: oklch(33% 0.07 50);
+  --law-bg: oklch(96.5% 0.015 285);
+  --law-rule: oklch(52% 0.09 285);
+  --law-ink: oklch(31% 0.06 285);
+  --hanafi: oklch(50% 0.09 172);
+  --maliki: oklch(50% 0.09 240);
+  --shafii: oklch(50% 0.09 310);
+  --hanbali: oklch(52% 0.1 45);
+  --shadow: 0 1px 2px oklch(30% 0.02 85 / 0.06), 0 4px 16px oklch(30% 0.02 85 / 0.06);
+}
+
+[data-theme="sepia"] {
+  --paper: oklch(94.5% 0.028 82);
+  --paper-2: oklch(91% 0.034 80);
+  --ink: oklch(27% 0.03 60);
+  --ink-soft: oklch(38% 0.03 60);
+  --muted: oklch(48% 0.03 65);
+  --rule: oklch(84% 0.035 78);
+  --accent: oklch(42% 0.08 172);
+  --accent-soft: oklch(89% 0.035 150);
+  --source-bg: oklch(92% 0.022 230);
+  --review-bg: oklch(92% 0.03 140);
+  --arabic-bg: oklch(92% 0.035 82);
+  --hurmat-bg: oklch(91.5% 0.045 65);
+  --law-bg: oklch(92% 0.02 285);
 }
 
 [data-theme="dark"] {
-  --paper: #121614;
-  --paper-2: #1a201d;
-  --ink: #e8e6df;
-  --ink-soft: #c2c5bf;
-  --muted: #8d948f;
-  --rule: #2c3430;
-  --accent: #5fc0ae;
-  --accent-soft: #173832;
-  --gold: #c9aa5e;
+  --paper: oklch(17.5% 0.01 165);
+  --paper-2: oklch(21.5% 0.012 165);
+  --ink: oklch(92.5% 0.01 85);
+  --ink-soft: oklch(81% 0.01 85);
+  --muted: oklch(67% 0.01 165);
+  --rule: oklch(30.5% 0.012 165);
+  --accent: oklch(77% 0.1 172);
+  --accent-soft: oklch(28% 0.04 172);
+  --gold: oklch(79% 0.1 85);
 
-  --source-bg: #172230;
-  --source-rule: #7d9cbc;
-  --source-ink: #d3dfec;
-  --review-bg: #15261b;
-  --review-rule: #5fae7d;
-  --review-ink: #d4ecd9;
-  --arabic-bg: #211d14;
-  --arabic-ink: #eadcbd;
+  --source-bg: oklch(23% 0.03 245);
+  --source-rule: oklch(69% 0.08 245);
+  --source-ink: oklch(89% 0.03 245);
+  --review-bg: oklch(23% 0.03 158);
+  --review-rule: oklch(71% 0.1 158);
+  --review-ink: oklch(90% 0.03 158);
+  --arabic-bg: oklch(22% 0.022 85);
+  --arabic-ink: oklch(90% 0.04 85);
+  --hurmat-bg: oklch(24% 0.04 58);
+  --hurmat-rule: oklch(74% 0.12 62);
+  --hurmat-ink: oklch(91% 0.04 62);
+  --law-bg: oklch(23% 0.03 285);
+  --law-rule: oklch(72% 0.08 285);
+  --law-ink: oklch(90% 0.03 285);
+  --hanafi: oklch(74% 0.09 172);
+  --maliki: oklch(74% 0.09 240);
+  --shafii: oklch(74% 0.09 310);
+  --hanbali: oklch(76% 0.1 50);
+  --shadow: 0 1px 2px oklch(0% 0 0 / 0.3);
 }
 
 @theme inline {
@@ -59,7 +100,7 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-gold: var(--gold);
-  --font-urdu: var(--font-nastaliq), "Jameel Noori Nastaleeq", serif;
+  --font-urdu: "JNN Text", "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Urdu Typesetting", serif;
   --font-arabic: var(--font-amiri), "Traditional Arabic", serif;
   --font-latin: var(--font-inter), system-ui, sans-serif;
 
@@ -215,3 +256,85 @@ html:not([data-original="on"]) .original { display: none; }
 
 /* Focus visible for keyboard users */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* ── Page transitions (no JavaScript; browsers without support just navigate) ── */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ── Section-type chips (UI labels for the book's own headings) ── */
+.tpl-chip {
+  display: inline-block; font-size: 0.75rem; line-height: 1.7; font-weight: 700;
+  padding: 0 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+}
+.tpl-chip[data-tpl="hurmat"] { background: var(--hurmat-bg); color: var(--hurmat-ink); box-shadow: inset 0 0 0 1px var(--hurmat-rule); }
+.tpl-chip[data-tpl="law"] { background: var(--law-bg); color: var(--law-ink); box-shadow: inset 0 0 0 1px var(--law-rule); }
+.tpl-chip[data-tpl="comment"], .tpl-chip[data-tpl="objection"] { background: var(--source-bg); color: var(--source-ink); }
+.tpl-chip[data-tpl="ruling"], .tpl-chip[data-tpl="answer"] { background: var(--review-bg); color: var(--review-ink); }
+
+.card {
+  border: 1px solid var(--rule); border-radius: 1rem; background: var(--paper); box-shadow: var(--shadow);
+  transition: border-color 0.15s, transform 0.15s;
+}
+a.card:hover { border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { a.card:hover { transform: translateY(-1px); } }
+
+/* ── Primer: one وجہ with the four schools' texts and its حرمت box ── */
+.unit-part { margin-top: 2rem; }
+.unit-part > h2 { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 0.6rem; }
+.madhab-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+@media (min-width: 900px) { .madhab-grid { grid-template-columns: 1fr 1fr; } }
+.madhab-card { border: 1px solid var(--rule); border-top: 4px solid var(--madhab, var(--accent)); border-radius: 0.75rem; padding: 0.75rem 1rem; background: var(--paper); }
+.madhab-card[data-madhab="hanafi"] { --madhab: var(--hanafi); }
+.madhab-card[data-madhab="maliki"] { --madhab: var(--maliki); }
+.madhab-card[data-madhab="shafii"] { --madhab: var(--shafii); }
+.madhab-card[data-madhab="hanbali"] { --madhab: var(--hanbali); }
+.madhab-card > h3 { color: var(--madhab); font-weight: 700; }
+.hurmat-box {
+  margin-top: 2rem; border: 1px solid var(--hurmat-rule); border-inline-start-width: 5px; border-radius: 0.75rem;
+  background: var(--hurmat-bg); color: var(--hurmat-ink); padding: 1rem 1.25rem;
+}
+.law-box { border-inline-start: 4px solid var(--law-rule); background: var(--law-bg); color: var(--law-ink); border-radius: 0.5rem; padding: 0.25rem 1rem; }
+
+/* ── Primer path / dossier steps ── */
+.steps { counter-reset: step; }
+.steps > li { counter-increment: step; position: relative; padding-inline-start: 3rem; }
+.steps > li::before {
+  content: counter(step); position: absolute; inset-inline-start: 0; top: 0.9rem;
+  width: 2rem; height: 2rem; border-radius: 999px; display: grid; place-items: center;
+  font-family: var(--font-latin); font-size: 0.85rem; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+}
+html[lang="ur"] .steps > li::before, html[lang="ar"] .steps > li::before { content: counter(step, arabic-indic); font-family: var(--font-arabic); }
+.steps > li:not(:last-child)::after {
+  content: ""; position: absolute; inset-inline-start: 0.95rem; top: 3rem; bottom: -0.75rem; border-inline-start: 2px dotted var(--rule);
+}
+.steps > li[data-done]::before { background: var(--accent); color: var(--paper); }
+.done-mark { display: none; }
+[data-done] .done-mark { display: inline-block; }
+
+.strip { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.strip a { border: 1px solid var(--rule); border-radius: 999px; padding: 0 0.8rem; line-height: 2.1rem; font-size: 0.9rem; background: var(--paper); }
+.strip a:hover { border-color: var(--accent); color: var(--accent); }
+.strip a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+
+kbd { font-family: var(--font-latin); font-size: 0.75rem; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 0.3rem; padding: 0 0.35rem; }
+
+/* ── Rendering cost: Nastaliq shaping is expensive, so off-screen text is laid out only when scrolled to.
+   contain-intrinsic-size "auto" remembers each block's real height once seen (no jump when scrolling back). */
+.block-body, .madhab-card, .unit-part, .hurmat-box, footer, aside nav {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 10rem;
+}
+@media print {
+  .block-body, .madhab-card, .unit-part, .hurmat-box, footer, aside nav { content-visibility: visible; }
+}
+
+/* ── Continuous reading (components/ContinuousReader.tsx) ── */
+html.continuous [data-pager], html.continuous .chapter-list { display: none; }
+.continued { margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--rule); position: relative; }
+.continued::before {
+  content: "۞"; position: absolute; top: -0.85rem; left: 50%; translate: -50% 0;
+  background: var(--paper); color: var(--gold); padding-inline: 0.75rem; line-height: 1.6;
+}
+[data-outline] a[aria-current] { font-weight: 700; color: var(--accent); }
+[data-outline] a { transition: color 0.2s; }

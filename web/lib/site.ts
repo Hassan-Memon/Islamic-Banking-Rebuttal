@@ -6,3 +6,4 @@ export const SITE = {
   analyticsSrc: process.env.NEXT_PUBLIC_ANALYTICS_SRC ?? "",
   analyticsId: process.env.NEXT_PUBLIC_ANALYTICS_ID ?? "",
 };
+

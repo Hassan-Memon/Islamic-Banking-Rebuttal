@@ -42,3 +42,10 @@ next-env.d.ts
 
 # downloadable book files copied by `manage.py publish_book_files` (book content: never committed)
 /public/files/
+
+# Lighthouse CI reports (npm run lighthouse)
+/.lighthouseci/
+
+# Playwright
+/test-results/
+/playwright-report/

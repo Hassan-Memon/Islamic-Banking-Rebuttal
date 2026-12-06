@@ -4,6 +4,7 @@
  */
 
 import type { Lang } from "./i18n";
+import { urduForms } from "./normalize";
 
 const API_URL = (process.env.IBR_API_URL ?? "http://127.0.0.1:8010/api").replace(/\/$/, "");
 
@@ -28,6 +29,7 @@ export type BookSummary = {
   reviews_work_title_ur: string | null;
   reviews_work_title_en: string | null;
   reviews_work_title_ar: string | null;
+  reading_mode: ReadingMode;
   languages: Lang[];
   files: BookFile[];
 };
@@ -48,6 +50,13 @@ export type Block = {
   translations: Translation[];
 };
 
+export type ReadingMode = "review" | "primer" | "dossier";
+
+/** Layout hint from the book's own heading (backend: library/templates_tagging.py). Never content. */
+export type SectionTemplate =
+  | "" | "glossary" | "term" | "reason" | "evidence" | "hurmat" | "violation"
+  | "objection" | "answer" | "law" | "ruling" | "comment" | "endorsement" | "contract" | "scenario";
+
 export type SectionKind = "front" | "toc" | "chapter" | "issue" | "appendix";
 
 export type Section = {
@@ -55,6 +64,7 @@ export type Section = {
   title_ur: string;
   question_ur: string;
   kind: SectionKind;
+  template: SectionTemplate;
   order: number;
   parent_slug: string | null;
   page_from: number | null;
@@ -78,8 +88,22 @@ export function getBooks(): Promise<BookSummary[]> {
 }
 
 export function getBook(slug: string): Promise<BookExport> {
-  if (!bookCache.has(slug)) bookCache.set(slug, get<BookExport>(`/books/${slug}/export`));
+  if (!bookCache.has(slug)) bookCache.set(slug, get<BookExport>(`/books/${slug}/export`).then(inUrduForms));
   return bookCache.get(slug)!;
+}
+
+/** Urdu text and titles in Urdu letter forms for display (lib/normalize.ts urduForms); Arabic blocks untouched. */
+function inUrduForms(book: BookExport): BookExport {
+  for (const s of book.sections) {
+    s.title_ur = urduForms(s.title_ur);
+    s.question_ur = urduForms(s.question_ur);
+    for (const b of s.blocks) {
+      if (b.role === "arabic") continue;
+      b.text_ur = urduForms(b.text_ur);
+      b.cite_ref = urduForms(b.cite_ref);
+    }
+  }
+  return book;
 }
 
 /**

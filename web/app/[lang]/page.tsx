@@ -55,9 +55,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </defs>
           <rect width="100%" height="100%" fill="url(#geo)" />
         </svg>
-        <div className="relative mx-auto max-w-4xl px-4 py-14 text-center md:py-20">
+        {/* Height reserved at its loaded size: the Nastaliq heading font wraps differently from the fallback. */}
+        <div className="relative mx-auto min-h-[507px] max-w-4xl px-4 py-14 text-center md:min-h-[483px] md:py-20">
           <h1 className="text-3xl font-bold text-accent md:text-5xl">{d.siteName}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-ink-soft">{d.tagline}</p>
+          <p className="mx-auto mt-4 min-h-[4.5em] max-w-2xl text-ink-soft">{d.tagline}</p>
           <div className="mx-auto mt-8 max-w-2xl">
             <SearchBox action={href(lang, "/search/")} placeholder={d.searchPlaceholder} button={d.searchButton} />
           </div>
