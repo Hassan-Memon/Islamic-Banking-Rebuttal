@@ -1,0 +1,6 @@
+// Cloudflare static hosting for the built site: `npm run build` then `npx wrangler deploy`.
+{
+  "name": "ghair-soodi-bankari",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./out", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" }
+}
