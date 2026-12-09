@@ -32,7 +32,7 @@ const LABEL = {
   primer: { ur: "تعلیمی کتاب", en: "A concise course", ar: "كتاب تعليمي" },
   dossier: { ur: "معاملے کا تجزیہ", en: "A contract examined", ar: "تحليل عقد" },
 };
-const SITE = { ur: "اسلامی بینکاری — علمی جائزے", en: "Islamic Banking — Scholarly Reviews", ar: "المصرفية الإسلامية — دراسات علمية" };
+const SITE = { ur: "«غیر سودی بینکاری» ایک منصفانہ علمی جائزہ", en: "“Non-Interest Banking”: A Fair Scholarly Review", ar: "«المصرفية غير الربوية»: دراسة علمية منصفة" };
 const pick = (b, field, lang) => (lang === "ur" ? b[`${field}_ur`] : b[`${field}_${lang}`]) || b[`${field}_ur`];
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 

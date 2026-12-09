@@ -12,4 +12,4 @@ COPY . .
 RUN DJANGO_SECRET_KEY=build-only uv run --no-dev python manage.py collectstatic --noinput
 
 # Cloud Run sets $PORT. Two workers fit comfortably in the free tier's memory.
-CMD ["sh", "-c", "uv run --no-dev gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8080} --workers 2 --timeout 120"]
+CMD ["sh", "-c", "uv run --no-dev gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8080} --workers ${WEB_CONCURRENCY:-2} --timeout 120"]

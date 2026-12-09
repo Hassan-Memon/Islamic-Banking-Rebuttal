@@ -1,0 +1,10 @@
+anthropic
+dj-database-url
+django
+django-ninja
+django-simple-history
+gunicorn
+psycopg[binary]>=3.3.9
+python-dotenv
+whitenoise
+a2wsgi

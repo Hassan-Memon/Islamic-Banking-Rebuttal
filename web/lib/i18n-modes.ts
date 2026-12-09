@@ -22,6 +22,14 @@ type ModeDict = {
   allTerms: string;
   evidenceTitle: string;
   partOf: string;
+  // parts read one at a time (چار مسائل)
+  partsTitle: string;
+  partsIntro: string;
+  masalaNo: (i: string) => string;
+  partContents: string;
+  nextPart: string;
+  prevPart: string;
+  allParts: string;
   // dossier
   dossierIntro: string;
   scenario: string;
@@ -60,6 +68,13 @@ export const MODES: Record<Lang, ModeDict> = {
     allTerms: "تمام اصطلاحات",
     evidenceTitle: "مذاہبِ اربعہ کی عبارات",
     partOf: "یہ حصہ اس بحث کا جزء ہے:",
+    partsTitle: "مسائل",
+    partsIntro: "ہر مسئلہ الگ پڑھیں: پہلے تمہیدی مباحث، پھر ایک ایک مسئلہ اپنی فہرست کے ساتھ۔",
+    masalaNo: (i) => `مسئلہ ${i}`,
+    partContents: "اس حصے کی فہرست",
+    nextPart: "اگلا مسئلہ",
+    prevPart: "پچھلا حصہ",
+    allParts: "تمام مسائل",
     dossierIntro: "ایک معاملہ، اس کی صورت، اور اس کے خلافِ شرع امور ایک ایک کر کے۔",
     scenario: "معاملے کی صورت",
     itemsTitle: (n) => `خلافِ شرع امور (${n})`,
@@ -93,6 +108,13 @@ export const MODES: Record<Lang, ModeDict> = {
     allTerms: "All terms",
     evidenceTitle: "Texts of the four schools",
     partOf: "This part belongs to:",
+    partsTitle: "The issues",
+    partsIntro: "Read one issue at a time: the introduction first, then each issue with its own contents.",
+    masalaNo: (i) => `Issue ${i}`,
+    partContents: "Contents of this part",
+    nextPart: "Next issue",
+    prevPart: "Previous part",
+    allParts: "All issues",
     dossierIntro: "One contract, how it works, and its points against the Shariah one by one.",
     scenario: "How the contract works",
     itemsTitle: (n) => `Points against the Shariah (${n})`,
@@ -126,6 +148,13 @@ export const MODES: Record<Lang, ModeDict> = {
     allTerms: "جميع المصطلحات",
     evidenceTitle: "نصوص المذاهب الأربعة",
     partOf: "هذا الجزء من:",
+    partsTitle: "المسائل",
+    partsIntro: "اقرأ كل مسألة على حدة: المباحث التمهيدية أولاً، ثم كل مسألة بفهرسها.",
+    masalaNo: (i) => `المسألة ${i}`,
+    partContents: "فهرس هذا الجزء",
+    nextPart: "المسألة التالية",
+    prevPart: "الجزء السابق",
+    allParts: "جميع المسائل",
     dossierIntro: "عقد واحد، وصورته، والأمور المخالفة للشرع فيه واحداً واحداً.",
     scenario: "صورة العقد",
     itemsTitle: (n) => `الأمور المخالفة للشرع (${n})`,

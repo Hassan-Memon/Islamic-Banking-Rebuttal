@@ -1,28 +1,34 @@
 import { type Block, translationOf } from "@/lib/api";
 import { type Lang, META } from "@/lib/i18n";
 import { arabicDisplay } from "@/lib/normalize";
+import { type QuoteOrigin, quoteOrigins } from "@/lib/quotes";
 import { RichText } from "./RichText";
 
 export type BlockMode = "prose" | "reply";
 
 /**
- * Decide how each block reads. The author's own explanation is plain prose; once a quoted
- * passage (اقتباس) appears, the author's paragraphs that answer it are the "reply" (جائزہ),
- * shown in the second voice until the next quotation or the end of the section.
+ * Decide how each block reads. The author's own explanation is plain prose; once a passage under
+ * discussion is quoted (اقتباس from «غیر سودی بینکاری», or a quotation whose source is not given),
+ * the author's paragraphs that answer it are the "reply" (جائزہ), shown in the second voice until
+ * the next quotation or the end of the section. A quotation cited as evidence from another work
+ * (lib/quotes.ts) is not answered, so it does not start a reply.
  */
 export function layoutBlocks(blocks: Block[]) {
+  const origins = quoteOrigins(blocks);
   let inReply = false;
   let prevWasSource = false;
   return blocks.map((block) => {
     let mode: BlockMode = "prose";
     let showLabel = false;
-    if (block.role === "source") inReply = true;
+    const origin: QuoteOrigin | undefined = origins.get(block.id);
+    const discussed = block.role === "source" && origin !== "other";
+    if (discussed) inReply = true;
     else if (block.role === "review" && inReply) {
       mode = "reply";
       showLabel = prevWasSource;
     }
-    prevWasSource = block.role === "source" || (prevWasSource && block.role === "arabic");
-    return { block, mode, showLabel };
+    prevWasSource = discussed || (prevWasSource && block.role === "arabic");
+    return { block, mode, showLabel, origin };
   });
 }
 
@@ -120,8 +126,12 @@ function CopyButton({ id, label }: { id: number; label: string }) {
 
 /** Each voice carries a text label, so the distinction never depends on colour alone. */
 export function BlockView({
-  block, mode, showLabel, quotationLabel, lang, labels,
-}: { block: Block; mode: BlockMode; showLabel: boolean; quotationLabel: string; lang: Lang; labels: BlockLabels }) {
+  block, mode, showLabel, origin, quotationLabel, lang, labels,
+}: {
+  block: Block; mode: BlockMode; showLabel: boolean; origin?: QuoteOrigin;
+  /** Label of a quotation from the reviewed book, e.g. «اقتباس — «غیر سودی بینکاری»». */
+  quotationLabel: string; lang: Lang; labels: BlockLabels;
+}) {
   const id = `b-${block.id}`;
   const body = (
     <>
@@ -134,8 +144,8 @@ export function BlockView({
   switch (block.role) {
     case "source":
       return (
-        <div id={id} className="block-body voice voice-source" data-block={block.id}>
-          <span className="voice-label">{quotationLabel}</span>
+        <div id={id} className={`block-body voice ${origin === "other" ? "voice-cited" : "voice-source"}`} data-block={block.id} data-origin={origin}>
+          <span className="voice-label">{origin === "reviewed" ? quotationLabel : labels.quotation}</span>
           {body}
         </div>
       );

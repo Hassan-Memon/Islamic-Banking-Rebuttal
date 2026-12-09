@@ -133,6 +133,15 @@ body {
 html[data-size="sm"] .prose-ur { font-size: 1rem; }
 html[data-size="lg"] .prose-ur { font-size: 1.3rem; }
 
+/* Urdu and Arabic reading text is justified, as in the printed book; the last line of a paragraph
+   stays at its start edge. English stays ragged (no hyphenation, so justified English gets rivers). */
+.prose-ur p:is(:lang(ur), :lang(ar)),
+.prose-ur .arabic-text {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+}
+
 /* Per-language body text. Urdu (Nastaliq) is the default above. */
 html[lang="ar"] body { font-family: var(--font-arabic); line-height: 2; font-size: 1.15rem; }
 html[lang="en"] body { font-family: var(--font-latin); line-height: 1.75; font-size: 1.0625rem; }
@@ -187,6 +196,9 @@ html:not([lang="en"]) [lang="en"] { font-family: var(--font-latin); line-height:
 }
 .voice-source { background: var(--source-bg); border-color: var(--source-rule); color: var(--source-ink); }
 .voice-source .voice-label { background: var(--source-rule); color: var(--paper); }
+/* A quotation cited as evidence from another work (lib/quotes.ts): neutral, not the voice under review. */
+.voice-cited { background: var(--paper-2); border-color: var(--muted); color: var(--ink); }
+.voice-cited .voice-label { background: var(--muted); color: var(--paper); }
 .voice-review { background: var(--review-bg); border-color: var(--review-rule); color: var(--review-ink); }
 .voice-review .voice-label { background: var(--review-rule); color: var(--paper); }
 /* Consecutive paragraphs of one reply read as a single continuous column, not separate boxes. */
@@ -209,7 +221,7 @@ html:not([lang="en"]) [lang="en"] { font-family: var(--font-latin); line-height:
 .arabic-block .arabic-text { font-family: var(--font-arabic); font-size: 1.2rem; line-height: 2.1; color: var(--arabic-ink); }
 .arabic-block .gloss { margin-top: 0.4rem; font-style: italic; color: var(--ink-soft); text-align: start; }
 html[lang="en"] .arabic-block { text-align: left; }
-html[lang="en"] .arabic-block .arabic-text { text-align: right; }
+html[lang="en"] .arabic-block .arabic-text { text-align: justify; text-align-last: right; }
 
 .cite {
   display: block;

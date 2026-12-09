@@ -1,0 +1,27 @@
+# Render Blueprint: the Django admin + API on Render's free plan (no card; sleeps when idle, ~1 min wake-up).
+# Database: Neon. Set DATABASE_URL in the Render dashboard (Neon pooled connection string); never commit it.
+services:
+  - type: web
+    name: ibr-admin
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: redesign/reading-modes
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /admin/login/
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
+      - key: API_INCLUDE_DRAFTS
+        value: "0"
+      - key: SITE_ORIGIN
+        value: https://ghair-soodi-bankari.hassan-memon.workers.dev

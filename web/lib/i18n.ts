@@ -102,7 +102,7 @@ type Dict = {
 
 export const DICT: Record<Lang, Dict> = {
   ur: {
-    siteName: "اسلامی بینکاری — علمی جائزے",
+    siteName: "«غیر سودی بینکاری» ایک منصفانہ علمی جائزہ",
     tagline: "مفتی احمد ممتاز صاحب کی تحقیقات: مروجہ اسلامی بینکاری کے مسائل پر دلائل کی روشنی میں علمی جائزہ",
     skip: "مواد پر جائیں",
     nav: { home: "صفحۂ اول", books: "کتب خانہ", search: "تلاش", about: "تعارف" },
@@ -175,7 +175,7 @@ export const DICT: Record<Lang, Dict> = {
     translationsOf: "ترجمے",
   },
   en: {
-    siteName: "Islamic Banking — Scholarly Reviews",
+    siteName: "“Non-Interest Banking”: A Fair Scholarly Review",
     tagline: "The research of Mufti Ahmad Mumtaz: a scholarly review, on the evidence, of the issues in prevailing Islamic banking",
     skip: "Skip to content",
     nav: { home: "Home", books: "Library", search: "Search", about: "About" },
@@ -248,7 +248,7 @@ export const DICT: Record<Lang, Dict> = {
     translationsOf: "Translations",
   },
   ar: {
-    siteName: "المصرفية الإسلامية — دراسات علمية",
+    siteName: "«المصرفية غير الربوية»: دراسة علمية منصفة",
     tagline: "بحوث فضيلة الشيخ المفتي أحمد ممتاز: دراسة علمية لمسائل المصرفية الإسلامية السائدة في ضوء الأدلة",
     skip: "انتقل إلى المحتوى",
     nav: { home: "الرئيسية", books: "المكتبة", search: "البحث", about: "تعريف" },
