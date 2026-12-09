@@ -13,7 +13,7 @@ and in each host's secret settings.
 | Reading site (ur / en / ar) | https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/ | Cloudflare (static assets) | free |
 | Admin + API (Django) | https://hassanusman-ibr-admin.hf.space/admin/ | Hugging Face Space `HassanUsman/ibr-admin` | free (ZeroGPU) |
 | Database (Postgres) | Neon project `crimson-rain-31914133`, region Singapore | Neon | free |
-| Code | github.com/Hassan-Memon/Islamic-Banking-Rebuttal (private), PR #1, branch `redesign/reading-modes` | GitHub | — |
+| Code | github.com/Hassan-Memon/Islamic-Banking-Rebuttal (private); PR #1 merged 2026-12-05, later work on branch `redesign/reading-modes` | GitHub | — |
 
 Nothing needs a card. Local development stack (Docker): site http://localhost:13010/ur/,
 admin http://localhost:18010/admin/, Postgres on port 15433.
@@ -114,7 +114,7 @@ The owner reported Mufti Taqi صاحب's عبارات showing as جواب. Cause
 3. Publish the books (switch from draft) — the live API lists no books until then, so the public
    site is still rebuilt from the local database.
 4. Automatic site rebuild after admin edits (Cloudflare deploy hook / GitHub Action).
-5. Check the چار مسائل stage titles (`web/lib/stages.ts`); decide on a diagram of the اجارہ «صورت».
-6. Merge PR #1.
+5. Check the چار مسائل stage and part titles (`web/lib/stages.ts`: STAGES, PARTS — «تمہیدی مباحث» is our label); decide on a diagram of the اجارہ «صورت».
+6. Merge the PR of the work after PR #1 (deployment configs, quote labels by reference, چار مسائل one مسئلہ per page).
 7. Measure the real speed score with PageSpeed Insights on the live site.
 8. Later: a domain name; English/Arabic translation of the other books; lessons.
