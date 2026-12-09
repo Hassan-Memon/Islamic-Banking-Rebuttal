@@ -80,6 +80,15 @@ The owner reported Mufti Taqi صاحب's عبارات showing as جواب. Cause
 - Note: newer Wrangler tries to convert Next.js projects to a server app (OpenNext) when using
   `pages project create`; we deploy as plain static files instead.
 
+- **Automatic (CI/CD, 2026-12-09):** merging a PR into `main` runs `.github/workflows/deploy.yml`:
+  it starts the Django API inside the GitHub runner against Neon (read-only, no migrations), builds
+  the site and deploys it with Wrangler. Also runs by hand (Actions → Deploy site → Run workflow)
+  and on a `repository_dispatch` event `content-updated` (for a rebuild after admin edits).
+  Needs repository secrets `NEON_DATABASE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`;
+  variable `SITE_INCLUDE_DRAFTS` (default `1`, set `0` once the books are published).
+  From then on the site is built from **Neon**, not the local database: make content edits in the
+  live admin. `.github/workflows/checks.yml` runs backend tests and web type check + lint on every PR.
+
 ### Admin — Hugging Face Space
 - Google Cloud Run (the original plan) needs a billing account with a $50 card hold, and Render
   and Hugging Face Docker Spaces now need a card too, so the admin runs on a free **Gradio**
@@ -113,7 +122,7 @@ The owner reported Mufti Taqi صاحب's عبارات showing as جواب. Cause
 2. Create friends' edit-only accounts (names and emails needed).
 3. Publish the books (switch from draft) — the live API lists no books until then, so the public
    site is still rebuilt from the local database.
-4. Automatic site rebuild after admin edits (Cloudflare deploy hook / GitHub Action).
+4. Automatic site rebuild after admin edits: the deploy workflow accepts `repository_dispatch` `content-updated`; the admin still needs a «Publish site» button that sends it.
 5. Check the چار مسائل stage and part titles (`web/lib/stages.ts`: STAGES, PARTS — «تمہیدی مباحث» is our label); decide on a diagram of the اجارہ «صورت».
 6. Merge the PR of the work after PR #1 (deployment configs, quote labels by reference, چار مسائل one مسئلہ per page).
 7. Measure the real speed score with PageSpeed Insights on the live site.

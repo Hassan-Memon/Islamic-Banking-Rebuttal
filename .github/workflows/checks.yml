@@ -1,0 +1,62 @@
+# Checks on every pull request (and on main): backend tests against a throwaway Postgres, and the
+# web app's type check and lint. Nothing here touches the production database or the live site.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ibr
+          POSTGRES_USER: ibr
+          POSTGRES_PASSWORD: ibr-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ibr -d ibr" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://ibr:ibr-ci@127.0.0.1:5432/ibr
+      DJANGO_SECRET_KEY: ci-tests-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Tests
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run python manage.py makemigrations --check --dry-run
+          uv run pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Type check and lint
+        working-directory: web
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run lint
