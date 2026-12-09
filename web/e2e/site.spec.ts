@@ -52,9 +52,20 @@ test("primer: a member page points search engines to its وجہ page", async ({ 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/s077\/$/);
 });
 
-test("primer: the book page is a path of stages", async ({ page }) => {
+test("چار مسائل: the book page lists its parts, each read on its own page", async ({ page }) => {
   await page.goto("/ur/books/chaar-masail/");
-  await expect(page.locator(".steps > li")).toHaveCount(8);
+  await expect(page.locator(".steps > li")).toHaveCount(5); // introduction + four مسائل
+  await page.goto("/ur/books/chaar-masail/masala-3/");
+  await expect(page.locator("h1")).toContainText("تکافل");
+  // its فہرست is the part's own, and the way on is the next مسئلہ
+  await expect(page.locator("[data-outline] a[data-slug]").first()).toBeVisible();
+  await expect(page.locator('a[href="/ur/books/chaar-masail/masala-4/"]')).toContainText("ڈیجیٹل تصویر");
+});
+
+test("quotes name «غیر سودی بینکاری» only when their reference does", async ({ page }) => {
+  await page.goto("/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s033/");
+  await expect(page.locator('[data-origin="reviewed"] .voice-label').first()).toHaveText("اقتباس — «غیر سودی بینکاری»");
+  await expect(page.locator('[data-origin="other"] .voice-label').first()).toHaveText("اقتباس");
 });
 
 test("dossier: every part of an امر shows the امور strip", async ({ page }) => {

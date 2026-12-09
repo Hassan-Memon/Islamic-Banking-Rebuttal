@@ -243,7 +243,9 @@ export function DossierLanding({ book, lang }: { book: BookExport; lang: Lang })
   );
 }
 
-export const partHref = (lang: Lang, book: BookExport, n: number) => href(lang, `/books/${book.slug}/masala/${n}/`);
+/** URL slug of a part's page (served by the section route; section slugs are s001…, never masala-N). */
+export const partSlug = (n: number) => `masala-${n}`;
+export const partHref = (lang: Lang, book: BookExport, n: number) => href(lang, `/books/${book.slug}/${partSlug(n)}/`);
 
 /** The label of a part: «مسئلہ ۲ · تکافل», or the introduction's title alone. */
 export function partLabel(part: Part, parts: Part[], lang: Lang): string {

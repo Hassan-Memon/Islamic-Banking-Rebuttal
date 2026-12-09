@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { BookOutline } from "@/components/BookOutline";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { partHref, partLabel, PrimerPath } from "@/components/ModeViews";
+import { partHref, partLabel, partSlug, PrimerPath } from "@/components/ModeViews";
 import { ShowProgress } from "@/components/Progress";
-import { bookTitle, getBook, getBooksIn, sectionHasLang } from "@/lib/api";
-import { digits, href, isLang, LANGS, t, type Lang } from "@/lib/i18n";
+import { type BookExport, bookTitle, sectionHasLang } from "@/lib/api";
+import { digits, href, LANGS, t, type Lang } from "@/lib/i18n";
 import { m } from "@/lib/i18n-modes";
 import { ogImage } from "@/lib/og";
 import { bookParts, minutes, partSteps } from "@/lib/units";
@@ -14,38 +13,32 @@ import { bookParts, minutes, partSteps } from "@/lib/units";
 /**
  * One part of a book read a part at a time (چار مسائل: the introduction, then each مسئلہ):
  * its learning path and its own contents only, with the way on to the next part.
+ * Served by the section route at /books/<book>/masala-<n>/ (a route of its own would generate no
+ * page in a language without such a book, which a static export does not allow).
  */
-type Params = { lang: string; book: string; n: string };
+export type PartPageData = NonNullable<ReturnType<typeof loadPart>>;
 
-export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  if (!isLang(params.lang)) return [];
-  const lang = params.lang;
-  const books = await getBooksIn(lang);
-  return books.flatMap((b) =>
-    bookParts(b).filter((p) => p.sections.some((s) => sectionHasLang(s, lang))).map((p) => ({ book: b.slug, n: String(p.n) })),
-  );
+/** Part slugs of a book in a language, for the section route's generateStaticParams. */
+export function partSlugs(book: BookExport, lang: Lang): string[] {
+  return bookParts(book).filter((p) => p.sections.some((s) => sectionHasLang(s, lang))).map((p) => partSlug(p.n));
 }
 
-async function load(params: Promise<Params>) {
-  const { lang, book: slug, n } = await params;
-  if (!isLang(lang)) notFound();
-  const book = await getBook(slug).catch(() => null);
-  if (!book || !book.languages.includes(lang)) notFound();
+/** The part a URL slug names, or null when the slug is not a part of this book in this language. */
+export function loadPart(book: BookExport, lang: Lang, slug: string) {
   const parts = bookParts(book);
-  const i = parts.findIndex((p) => String(p.n) === n);
-  if (i < 0) notFound();
-  const shown = (k: number) => parts[k]?.sections.some((s) => sectionHasLang(s, lang as Lang)) ?? false;
-  if (!shown(i)) notFound();
+  const i = parts.findIndex((p) => partSlug(p.n) === slug);
+  if (i < 0) return null;
+  const shown = (k: number) => parts[k]?.sections.some((s) => sectionHasLang(s, lang)) ?? false;
+  if (!shown(i)) return null;
   return {
-    lang: lang as Lang, book, parts, part: parts[i],
+    lang, book, parts, part: parts[i],
     prev: i > 0 && shown(i - 1) ? parts[i - 1] : null,
     next: shown(i + 1) ? parts[i + 1] : null,
   };
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const { lang, book, parts, part } = await load(params);
-  const path = `/books/${book.slug}/masala/${part.n}/`;
+export function partMetadata({ lang, book, parts, part }: PartPageData): Metadata {
+  const path = `/books/${book.slug}/${partSlug(part.n)}/`;
   const langs = LANGS.filter((l) => book.languages.includes(l) && part.sections.some((s) => sectionHasLang(s, l)));
   return {
     title: `${partLabel(part, parts, lang)} — ${bookTitle(book, lang)}`,
@@ -58,8 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-export default async function PartPage({ params }: { params: Promise<Params> }) {
-  const { lang, book, parts, part, prev, next } = await load(params);
+export function PartPage({ lang, book, parts, part, prev, next }: PartPageData) {
   const d = t(lang);
   const dm = m(lang);
   const sections = part.sections.filter((s) => sectionHasLang(s, lang));

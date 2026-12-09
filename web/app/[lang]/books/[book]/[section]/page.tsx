@@ -12,6 +12,7 @@ import { ViewToggle } from "@/components/ViewToggle";
 import { DossierNav, GlossaryCards, PartOf, partHref, partLabel, PrimerUnitBody, TplChip } from "@/components/ModeViews";
 import { MarkRead } from "@/components/Progress";
 import { ContinuousReader } from "@/components/ContinuousReader";
+import { loadPart, PartPage, partMetadata, partSlugs } from "@/components/PartPage";
 import { bookParts, partOf, primerUnit } from "@/lib/units";
 import { m } from "@/lib/i18n-modes";
 import {
@@ -31,9 +32,18 @@ export async function generateStaticParams({ params }: { params: { lang: string 
   if (!isLang(params.lang)) return [];
   const lang = params.lang;
   const books = await getBooksIn(lang);
-  return books.flatMap((b) =>
-    readableSections(b).filter((s) => sectionHasLang(s, lang)).map((s) => ({ book: b.slug, section: s.slug })),
-  );
+  return books.flatMap((b) => [
+    ...readableSections(b).filter((s) => sectionHasLang(s, lang)).map((s) => ({ book: b.slug, section: s.slug })),
+    ...partSlugs(b, lang).map((slug) => ({ book: b.slug, section: slug })),
+  ]);
+}
+
+/** A part page (چار مسائل: /books/<book>/masala-<n>/) instead of a section, if the slug names one. */
+async function maybePart(params: Promise<Params>) {
+  const { lang, book: bookSlug, section } = await params;
+  if (!isLang(lang) || !section.startsWith("masala-")) return null;
+  const book = await getBook(bookSlug).catch(() => null);
+  return book && book.languages.includes(lang) ? loadPart(book, lang, section) : null;
 }
 
 async function load(params: Promise<Params>) {
@@ -59,6 +69,8 @@ function blockText(lang: Lang, b: { role: string; text_ur: string; translations:
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const part = await maybePart(params);
+  if (part) return partMetadata(part);
   const { lang, book, section, path, langs, memberOf } = await load(params);
   const first = section.blocks.find((b) => b.role !== "arabic" && b.role !== "heading");
   const description = strip(first ? blockText(lang, first) : "") || bookTitle(book, lang);
@@ -76,6 +88,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function SectionPage({ params }: { params: Promise<Params> }) {
+  const part = await maybePart(params);
+  if (part) return <PartPage {...part} />;
   const { lang, book, section, path, langs, unit, memberOf } = await load(params);
   const d = t(lang);
   const mode = book.reading_mode;
