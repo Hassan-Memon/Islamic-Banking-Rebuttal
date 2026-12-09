@@ -114,3 +114,21 @@ test("index pages list issues and terms", async ({ page }) => {
   await page.goto("/ur/istilahat/");
   expect(await page.locator("dl > div").count()).toBeGreaterThan(10);
 });
+
+test("figures: Bakr's share steps through, and the balance table is drawn from the book's rows", async ({ page }) => {
+  await page.goto("/ur/books/chaar-masail/s120/");
+  const fig = page.locator('[data-viz="profit-share"]');
+  await expect(fig.locator('[data-step-n]:visible')).toHaveCount(1); // stepping starts at step 1
+  await fig.getByRole("button", { name: "اگلا قدم" }).click();
+  await expect(fig.locator('[data-step-n]:visible')).toHaveCount(2);
+  await fig.getByRole("button", { name: "سب ایک ساتھ" }).click();
+  await expect(fig.locator('[data-step-n]:visible')).toHaveCount(4);
+
+  await page.goto("/ur/books/chaar-masail/s121/");
+  const chart = page.locator('[data-viz="monthly-balance"]');
+  await expect(chart.locator(".viz-day")).toHaveCount(31);
+  await expect(chart.locator(".viz-summary tfoot")).toContainText("۵۸،۱۹۴");
+  await expect(chart.locator(".viz-ok")).toHaveCount(1); // the computed total matches the book's printed total
+  await chart.locator(".viz-day").nth(19).hover();
+  await expect(chart.locator(".viz-tip")).toHaveText("۲۰/جنوری: ۳،۰۰۰");
+});

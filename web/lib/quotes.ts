@@ -7,6 +7,8 @@
  *
  *  - reviewed: the reference begins with «غیر سودی بینکاری» (not the جامعۃ الرشید book of the same name,
  *    and not «X، بحوالہ غیر سودی بینکاری», which quotes X);
+ *  - discussed: the جامعۃ الرشید book of the same name, also under discussion in چار مسائل (plain اقتباس,
+ *    shown as a quotation under discussion, not as evidence);
  *  - other:    the reference names another work;
  *  - unknown:  no reference on the passage or the rest of its quotation (shown as a plain اقتباس).
  * «حوالہ بالا» / «ایضاً» take the origin of the quotation before them.
@@ -20,7 +22,7 @@
 import type { Block } from "./api";
 import type { Lang } from "./i18n";
 
-export type QuoteOrigin = "reviewed" | "other" | "unknown";
+export type QuoteOrigin = "reviewed" | "discussed" | "other" | "unknown";
 
 /** Title of the reviewed book, for books that quote it without being a review of it (چار مسائل). */
 export const REVIEWED_TITLE: Record<Lang, string> = {
@@ -51,7 +53,8 @@ export function refOf(b: Pick<Block, "cite_ref" | "text_ur">): string {
 export function originOfRef(ref: string, previous: QuoteOrigin = "unknown"): QuoteOrigin {
   if (!ref) return "unknown";
   if (SAME_AS_ABOVE.test(ref)) return previous;
-  return REVIEWED_REF.test(ref) && !SAME_NAME_OTHER_BOOK.test(ref) ? "reviewed" : "other";
+  if (REVIEWED_REF.test(ref)) return SAME_NAME_OTHER_BOOK.test(ref) ? "discussed" : "reviewed";
+  return "other";
 }
 
 /** Origin of each quoted block of a section, by block id (blocks in reading order). */
