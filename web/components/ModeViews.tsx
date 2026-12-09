@@ -3,7 +3,8 @@ import { type BookExport, type Section, sectionHasLang, sectionTitle } from "@/l
 import { digits, href, type Lang } from "@/lib/i18n";
 import { m } from "@/lib/i18n-modes";
 import {
-  contracts, excerpt, madhabOf, MADHAB_ORDER, minutes, pathSteps, type Unit, violationOf, violationParts,
+  bookParts, contracts, excerpt, madhabOf, MADHAB_ORDER, minutes, type Part, pathSteps, type Step, type Unit,
+  violationOf, violationParts,
 } from "@/lib/units";
 import { type BlockLabels, BlockView, layoutBlocks } from "./BlockView";
 
@@ -20,8 +21,8 @@ export function SectionBlocks({ section, lang, labels, quotationLabel }: {
 }) {
   return (
     <>
-      {layoutBlocks(section.blocks).map(({ block, mode, showLabel }) => (
-        <BlockView key={block.id} block={block} mode={mode} showLabel={showLabel} quotationLabel={quotationLabel} lang={lang} labels={labels} />
+      {layoutBlocks(section.blocks).map(({ block, mode, showLabel, origin }) => (
+        <BlockView key={block.id} block={block} mode={mode} showLabel={showLabel} origin={origin} quotationLabel={quotationLabel} lang={lang} labels={labels} />
       ))}
     </>
   );
@@ -157,14 +158,14 @@ export function GlossaryCards({ book, terms, lang }: { book: BookExport; terms: 
 }
 
 /** Primer book page: the book's own order as numbered steps with reading time and progress. */
-export function PrimerPath({ book, lang }: { book: BookExport; lang: Lang }) {
+export function PrimerPath({ book, lang, steps: only, intro = true }: { book: BookExport; lang: Lang; steps?: Step[]; intro?: boolean }) {
   const d = m(lang);
-  const steps = pathSteps(book).filter(({ step }) => sectionHasLang(step, lang));
+  const steps = (only ?? pathSteps(book)).filter(({ step }) => sectionHasLang(step, lang));
   const total = steps.length;
   return (
     <section aria-labelledby="path" className="mt-10">
       <h2 id="path" className="text-2xl font-bold">{d.pathTitle}</h2>
-      <p className="mt-1 text-ink-soft">{d.pathIntro}</p>
+      {intro && <p className="mt-1 text-ink-soft">{d.pathIntro}</p>}
       <ol className="steps mt-6 space-y-3">
         {steps.map(({ step, sections, chapters }, i) => (
           <li key={step.slug} data-step={sections.at(-1)!.slug}>
@@ -238,6 +239,47 @@ export function DossierLanding({ book, lang }: { book: BookExport; lang: Lang })
           </ol>
         </section>
       ))}
+    </section>
+  );
+}
+
+export const partHref = (lang: Lang, book: BookExport, n: number) => href(lang, `/books/${book.slug}/masala/${n}/`);
+
+/** The label of a part: «مسئلہ ۲ · تکافل», or the introduction's title alone. */
+export function partLabel(part: Part, parts: Part[], lang: Lang): string {
+  if (!part.masala) return part.title[lang];
+  const i = parts.filter((p) => p.masala).indexOf(part) + 1;
+  return `${m(lang).masalaNo(digits(i, lang))} · ${part.title[lang]}`;
+}
+
+/** Book page of a book read one part at a time: one card per part, each opening the part's own page. */
+export function PartsLanding({ book, lang }: { book: BookExport; lang: Lang }) {
+  const d = m(lang);
+  const parts = bookParts(book);
+  return (
+    <section aria-labelledby="parts" className="mt-10">
+      <h2 id="parts" className="text-2xl font-bold">{d.partsTitle}</h2>
+      <p className="mt-1 text-ink-soft">{d.partsIntro}</p>
+      <ol className="steps mt-6 grid gap-3 sm:grid-cols-2">
+        {parts.map((p) => {
+          const shown = p.sections.filter((s) => sectionHasLang(s, lang));
+          if (!shown.length) return null;
+          return (
+            <li key={p.n} data-step={shown.map((s) => s.slug).join(" ")} className={p.masala ? "" : "sm:col-span-2"}>
+              <Link prefetch={false} href={partHref(lang, book, p.n)} className="card block h-full p-5 hover:border-accent">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="text-xl font-bold text-accent">{partLabel(p, parts, lang)}</span>
+                  <span className="done-mark tpl-chip">✓ {d.done}</span>
+                </span>
+                <span className="mt-1 block text-sm text-ink-soft">
+                  {shown.filter((s) => !s.parent_slug).slice(0, 3).map((s) => sectionTitle(s, lang)).join(" · ")}
+                </span>
+                <span className="mt-2 block text-xs text-muted">{d.minutes(digits(minutes(shown), lang))}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

@@ -7,15 +7,21 @@ import { digits, href, t, type Lang } from "@/lib/i18n";
  * rendered (expanded and highlighted); other chapters show their count and open on their own page.
  * This keeps a 190-section book from repeating its whole outline in every page's HTML and payload.
  * `rootsOnly` lists chapters alone (book pages that already show a path or checklist).
+ * `only` limits it to some sections (a book read one part at a time: that part's contents alone).
  */
-export function BookOutline({ book, lang, current, rootsOnly = false }: { book: BookExport; lang: Lang; current?: string; rootsOnly?: boolean }) {
+export function BookOutline({ book, lang, current, rootsOnly = false, only, title }: {
+  book: BookExport; lang: Lang; current?: string; rootsOnly?: boolean; only?: string[]; title?: string;
+}) {
   const d = t(lang);
-  const tree = outline(book);
+  const keep = only ? new Set(only) : null;
+  const tree = keep
+    ? outline(book).filter((n) => keep.has(n.slug)).map((n) => ({ ...n, children: n.children.filter((c) => keep.has(c.slug)) }))
+    : outline(book);
   const currentParent = book.sections.find((s) => s.slug === current)?.parent_slug;
   const link = (slug: string) => href(lang, `/books/${book.slug}/${slug}/`);
   return (
     <nav aria-label={d.contents} className="text-[0.95rem]" data-outline="">
-      <p className="mb-2 font-bold text-accent">{d.contents}</p>
+      <p className="mb-2 font-bold text-accent">{title ?? d.contents}</p>
       <ol className="space-y-1 border-s border-rule ps-3">
         {tree.map((node) => {
           const open = !current || node.slug === current || node.slug === currentParent;

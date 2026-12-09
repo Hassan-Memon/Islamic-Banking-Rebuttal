@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { BookOutline } from "@/components/BookOutline";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { AlternateLinks } from "@/components/LanguageMenu";
-import { DossierLanding, PrimerPath } from "@/components/ModeViews";
+import { DossierLanding, PartsLanding, PrimerPath } from "@/components/ModeViews";
 import { ShowProgress } from "@/components/Progress";
 import {
   type BookExport, bookSubtitle, bookTitle, getBook, getBooksIn, personName, readableSections, reviewedTitle,
@@ -13,6 +13,7 @@ import {
 import { digits, href, isLang, LANGS, META, t, type Lang } from "@/lib/i18n";
 import { ogImage } from "@/lib/og";
 import { SITE } from "@/lib/site";
+import { bookParts } from "@/lib/units";
 
 type Params = { lang: string; book: string };
 
@@ -88,6 +89,7 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
   const reviewed = reviewedTitle(book, lang);
   const subtitle = bookSubtitle(book, lang);
   const path = `/books/${book.slug}/`;
+  const hasParts = bookParts(book).length > 0;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Book",
@@ -134,7 +136,13 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
           )}
         </div>
       </header>
-      {book.reading_mode === "primer" && (
+      {hasParts && (
+        <>
+          <PartsLanding book={book} lang={lang} />
+          <ShowProgress book={book.slug} />
+        </>
+      )}
+      {book.reading_mode === "primer" && !hasParts && (
         <>
           <PrimerPath book={book} lang={lang} />
           <ShowProgress book={book.slug} />
@@ -146,7 +154,7 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
         <div className="mt-10">
           <BookOutline book={book} lang={lang} />
         </div>
-      ) : (
+      ) : hasParts ? null : (
         <details className="mt-10 rounded-2xl border border-rule p-5">
           <summary className="cursor-pointer font-bold text-accent">{d.contents}</summary>
           <div className="mt-4"><BookOutline book={book} lang={lang} rootsOnly /></div>

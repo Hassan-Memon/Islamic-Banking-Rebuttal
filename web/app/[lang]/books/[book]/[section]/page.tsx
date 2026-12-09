@@ -9,10 +9,11 @@ import { CorrectionLink } from "@/components/CorrectionLink";
 import { AlternateLinks } from "@/components/LanguageMenu";
 import { DisplayToggle } from "@/components/TranslationToggle";
 import { ViewToggle } from "@/components/ViewToggle";
-import { DossierNav, GlossaryCards, PartOf, PrimerUnitBody, TplChip } from "@/components/ModeViews";
+import { DossierNav, GlossaryCards, PartOf, partHref, partLabel, PrimerUnitBody, TplChip } from "@/components/ModeViews";
 import { MarkRead } from "@/components/Progress";
 import { ContinuousReader } from "@/components/ContinuousReader";
-import { primerUnit } from "@/lib/units";
+import { bookParts, partOf, primerUnit } from "@/lib/units";
+import { m } from "@/lib/i18n-modes";
 import {
   bookTitle, getBook, getBooksIn, neighbours, personName, readableSections, reviewedTitle, sectionHasLang,
   sectionTitle, translationOf,
@@ -20,6 +21,7 @@ import {
 import { digits, href, isLang, LANGS, t, type Lang } from "@/lib/i18n";
 import { normalizeForSearch } from "@/lib/normalize";
 import { ogImage } from "@/lib/og";
+import { REVIEWED_TITLE } from "@/lib/quotes";
 import { SITE } from "@/lib/site";
 import { strip } from "@/lib/text";
 
@@ -88,19 +90,26 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
   const inUnit = new Set(isLead && unit ? unit.members.map((x) => x.slug) : []);
   const children = book.sections.filter((s) => s.parent_slug === section.slug && sectionHasLang(s, lang) && !inUnit.has(s.slug));
   const reviewed = reviewedTitle(book, lang);
-  const quotationLabel = reviewed ? `${d.quotation} — «${reviewed}»` : d.quotation;
+  const quotationLabel = `${d.quotation} — «${reviewed ?? REVIEWED_TITLE[lang]}»`;
   const laid = layoutBlocks(section.blocks);
   const title = sectionTitle(section, lang);
   const url = `${SITE.url}${href(lang, path)}`;
   const machine = lang !== "ur" && section.blocks.some((b) => translationOf(b, lang)?.status === "machine");
   const otherLangs = langs.filter((l) => l !== lang);
   const link = (slug: string) => href(lang, `/books/${book.slug}/${slug}/`);
-  const prevOk = prev && sectionHasLang(prev, lang) ? prev : null;
-  const nextOk = next && sectionHasLang(next, lang) ? next : null;
+  // A book read one part at a time (چار مسائل): the outline is this part's alone, and its last
+  // section leads to the next part's page instead of running on into it.
+  const inPart = partOf(book, section.slug);
+  const parts = inPart ? bookParts(book) : [];
+  const partSlugs = inPart ? new Set(inPart.part.sections.map((s) => s.slug)) : null;
+  const prevOk = prev && sectionHasLang(prev, lang) && (!partSlugs || partSlugs.has(prev.slug)) ? prev : null;
+  const nextOk = next && sectionHasLang(next, lang) && (!partSlugs || partSlugs.has(next.slug)) ? next : null;
+  const nextPart = inPart && !nextOk && next ? inPart.next : null;
 
   const crumbs = [
     { href: href(lang), label: d.nav.home },
     { href: href(lang, `/books/${book.slug}/`), label: bookTitle(book, lang) },
+    ...(inPart ? [{ href: partHref(lang, book, inPart.part.n), label: partLabel(inPart.part, parts, lang) }] : []),
     ...(parent ? [{ href: link(parent.slug), label: sectionTitle(parent, lang) }] : []),
     { label: title },
   ];
@@ -145,7 +154,14 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
       <div className="mt-4 grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="order-2 lg:order-1">
           <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto relative" data-outline-scroll="">
-            <BookOutline book={book} lang={lang} current={section.slug} />
+            {inPart ? (
+              <BookOutline
+                book={book} lang={lang} current={section.slug} only={inPart.part.sections.map((s) => s.slug)}
+                title={partLabel(inPart.part, parts, lang)}
+              />
+            ) : (
+              <BookOutline book={book} lang={lang} current={section.slug} />
+            )}
           </div>
         </aside>
 
@@ -190,8 +206,8 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
           </header>
 
           <div className="prose-ur mt-4">
-            {laid.map(({ block, mode, showLabel }) => (
-              <BlockView key={block.id} block={block} mode={mode} showLabel={showLabel} quotationLabel={quotationLabel} lang={lang} labels={labels} />
+            {laid.map(({ block, mode, showLabel, origin }) => (
+              <BlockView key={block.id} block={block} mode={mode} showLabel={showLabel} origin={origin} quotationLabel={quotationLabel} lang={lang} labels={labels} />
             ))}
             {isLead && unit && <PrimerUnitBody unit={unit} book={book} lang={lang} labels={labels} quotationLabel={quotationLabel} />}
             {terms.length > 0 && <GlossaryCards book={book} terms={terms} lang={lang} />}
@@ -221,7 +237,18 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
                 <span className="text-sm text-muted">{d.prev}</span>
                 <span className="block">{sectionTitle(prevOk, lang)}</span>
               </Link>
+            ) : inPart ? (
+              <Link href={partHref(lang, book, inPart.part.n)} className="rounded-lg border border-rule p-4 hover:border-accent">
+                <span className="text-sm text-muted">{m(lang).partContents}</span>
+                <span className="block">{partLabel(inPart.part, parts, lang)}</span>
+              </Link>
             ) : <span />}
+            {nextPart && (
+              <Link href={partHref(lang, book, nextPart.n)} className="rounded-lg border border-accent p-4 text-end hover:bg-accent-soft">
+                <span className="text-sm text-muted">{m(lang).nextPart}</span>
+                <span className="block font-bold text-accent">{partLabel(nextPart, parts, lang)}</span>
+              </Link>
+            )}
             {nextOk && (
               <Link href={link(nextOk.slug)} data-next="" className="rounded-lg border border-rule p-4 text-end hover:border-accent">
                 <span className="text-sm text-muted">{d.next}</span>

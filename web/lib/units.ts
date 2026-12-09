@@ -8,7 +8,7 @@
  */
 
 import { type BookExport, readableSections, type Section, type SectionTemplate } from "./api";
-import { STAGES } from "./stages";
+import { type PartDef, PARTS, STAGES } from "./stages";
 import { strip } from "./text";
 
 /** primer: a وجہ, the four madhabs' عبارات and any شبہات, closed by its «حرمت کا عنصر». */
@@ -122,4 +122,43 @@ export function pathSteps(book: BookExport): Step[] {
     if (!s.parent_slug && s !== cur.step) cur.chapters.push(s);
   }
   return steps;
+}
+
+export type Part = PartDef & { n: number; sections: Section[] };
+
+/** A book's parts (lib/stages.ts PARTS), each with its sections in reading order; [] if it has none. */
+export function bookParts(book: BookExport): Part[] {
+  const defs = PARTS[book.slug] ?? [];
+  if (!defs.length) return [];
+  const keys = defs.map((d) => titleKey(d.start));
+  const parts: Part[] = defs.map((d, n) => ({ ...d, n: n + 1, sections: [] }));
+  let cur = 0;
+  for (const s of readableSections(book)) {
+    if (!s.parent_slug) {
+      const k = keys.findIndex((key, i) => i > cur && titleKey(s.title_ur).startsWith(key));
+      if (k > cur) cur = k;
+    }
+    parts[cur].sections.push(s);
+  }
+  return parts;
+}
+
+/** The part a section is in, with the one before and after it. */
+export function partOf(book: BookExport, slug: string): { part: Part; prev: Part | null; next: Part | null } | null {
+  const parts = bookParts(book);
+  const i = parts.findIndex((p) => p.sections.some((s) => s.slug === slug));
+  return i < 0 ? null : { part: parts[i], prev: parts[i - 1] ?? null, next: parts[i + 1] ?? null };
+}
+
+/** pathSteps limited to one part. */
+export function partSteps(book: BookExport, part: Part): Step[] {
+  const inPart = new Set(part.sections.map((s) => s.slug));
+  return pathSteps(book)
+    .map((st) => ({
+      ...st,
+      sections: st.sections.filter((s) => inPart.has(s.slug)),
+      chapters: st.chapters.filter((s) => inPart.has(s.slug)),
+    }))
+    .filter((st) => st.sections.length > 0)
+    .map((st) => (inPart.has(st.step.slug) ? st : { ...st, step: st.sections[0], chapters: st.chapters.filter((c) => c !== st.sections[0]) }));
 }
