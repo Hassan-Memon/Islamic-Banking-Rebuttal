@@ -1,0 +1,137 @@
+# Build the static reading site and deploy it to Cloudflare whenever main changes (a merged PR),
+# by hand (Actions → Deploy site → Run workflow), or when the admin asks for a rebuild after a
+# content edit (repository_dispatch "content-updated").
+#
+# The site is rendered at build time from the Django API. Here the API runs inside the runner,
+# connected to the production database (Neon): no dependency on the admin host being awake.
+# The API only reads; this workflow never migrates or writes to the database.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   NEON_DATABASE_URL      Neon connection string (the one in .env.local / the Hugging Face Space)
+#   CLOUDFLARE_API_TOKEN   token with "Workers Scripts: Edit" (Cloudflare → My Profile → API Tokens)
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare account id (dashboard sidebar)
+# Repository variable (optional):
+#   SITE_INCLUDE_DRAFTS    "1" (default) builds draft books too, as the site is built today;
+#                          set it to "0" once the books are published in the admin.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [content-updated]
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://ghair-soodi-bankari.hassan-memon.workers.dev
+  API_PORT: "8000"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets are set
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          for v in NEON_DATABASE_URL CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see the top of .github/workflows/deploy.yml)"
+            exit 1
+          fi
+
+      # ── API (Django, read-only against Neon) ──────────────────────────────
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install backend
+        working-directory: backend
+        run: uv sync --frozen --no-dev
+
+      - name: Start the API
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          DJANGO_SECRET_KEY: ci-build-only-${{ github.run_id }}
+          DJANGO_ALLOWED_HOSTS: 127.0.0.1,localhost
+          API_INCLUDE_DRAFTS: ${{ vars.SITE_INCLUDE_DRAFTS || '1' }}
+        run: |
+          # The database must already have this code's migrations (the admin applies them).
+          uv run --no-dev python manage.py migrate --check \
+            || { echo "::error::Neon is missing migrations from this commit. Update the admin first (DEPLOYMENT.md), then re-run."; exit 1; }
+          nohup uv run --no-dev gunicorn config.wsgi --bind 127.0.0.1:$API_PORT --workers 3 --timeout 180 > ../api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS "http://127.0.0.1:$API_PORT/api/books" > /dev/null; then echo "API up"; exit 0; fi
+            sleep 2
+          done
+          echo "::error::API did not start"; cat ../api.log; exit 1
+
+      - name: The API lists books
+        run: |
+          n=$(curl -fsS "http://127.0.0.1:$API_PORT/api/books" | python3 -c "import json,sys; print(len(json.load(sys.stdin)))")
+          echo "books: $n"
+          if [ "$n" -lt 1 ]; then
+            echo "::error::The API lists no books (drafts hidden?). Publish the books or set SITE_INCLUDE_DRAFTS=1."
+            exit 1
+          fi
+
+      # ── Site (Next.js static export + Pagefind) ───────────────────────────
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web
+        working-directory: web
+        run: npm ci
+      - name: Build
+        working-directory: web
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ env.SITE_URL }}
+          IBR_API_URL: http://127.0.0.1:${{ env.API_PORT }}/api
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      - name: Smoke-test the build
+        working-directory: web/out
+        run: |
+          for f in ur/index.html en/index.html ar/index.html ur/books/index.html 404.html; do
+            [ -s "$f" ] || { echo "::error::missing $f"; exit 1; }
+          done
+          echo "pages: $(find . -name index.html | wc -l)"
+
+      - name: API log
+        if: failure()
+        run: cat api.log || true
+
+      # ── Deploy ─────────────────────────────────────────────────────────────
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web
+          command: deploy
+
+      - name: Live check
+        run: |
+          sleep 5
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/ur/")
+          echo "$SITE_URL/ur/ → $code"
+          [ "$code" = "200" ]
