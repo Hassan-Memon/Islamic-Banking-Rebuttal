@@ -13,6 +13,8 @@ import { DossierNav, GlossaryCards, PartOf, partHref, partLabel, PrimerUnitBody,
 import { MarkRead } from "@/components/Progress";
 import { ContinuousReader } from "@/components/ContinuousReader";
 import { loadPart, PartPage, partMetadata, partSlugs } from "@/components/PartPage";
+import { Figure } from "@/components/figures/Figures";
+import { withFigures } from "@/lib/figures";
 import { bookParts, partOf, primerUnit } from "@/lib/units";
 import { m } from "@/lib/i18n-modes";
 import {
@@ -220,9 +222,12 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
           </header>
 
           <div className="prose-ur mt-4">
-            {laid.map(({ block, mode, showLabel, origin }) => (
-              <BlockView key={block.id} block={block} mode={mode} showLabel={showLabel} origin={origin} quotationLabel={quotationLabel} lang={lang} labels={labels} />
-            ))}
+            {/* Explanatory figures (lib/figures.ts) are drawn for the Urdu text they explain. */}
+            {(lang === "ur" ? withFigures(book.slug, laid) : laid.map((l) => ({ kind: "block" as const, ...l }))).map((item) =>
+              item.kind === "figure"
+                ? <Figure key={item.key} kind={item.figure} folded={item.folded} />
+                : <BlockView key={item.block.id} block={item.block} mode={item.mode} showLabel={item.showLabel} origin={item.origin} quotationLabel={quotationLabel} lang={lang} labels={labels} />,
+            )}
             {isLead && unit && <PrimerUnitBody unit={unit} book={book} lang={lang} labels={labels} quotationLabel={quotationLabel} />}
             {terms.length > 0 && <GlossaryCards book={book} terms={terms} lang={lang} />}
             {laid.length === 0 && children.length === 0 && <p className="text-muted">{d.emptySection}</p>}

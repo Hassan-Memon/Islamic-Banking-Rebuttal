@@ -350,3 +350,132 @@ html.continuous [data-pager], html.continuous .chapter-list { display: none; }
 }
 [data-outline] a[aria-current] { font-weight: 700; color: var(--accent); }
 [data-outline] a { transition: color 0.2s; }
+
+/* ── Explanatory figures (components/figures) ───────────────────────────────
+   Series hues from the validated categorical palette (dataviz skill: slots 1–2, light and dark
+   steps). Text always wears the text inks; colour marks only carry identity, with a label beside. */
+.viz {
+  --viz-za: #257de0;          /* زید و عمرو */
+  --viz-bk: #f47230;          /* بکر — under 3:1 on light: every mark also carries a text label */
+  --viz-surface: var(--paper);
+  margin-block: 1.5rem;
+  padding: 1.1rem 1.25rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+[data-theme="dark"] .viz { --viz-za: #338ced; --viz-bk: #e76624; }
+.viz-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-bottom: 0.6rem; }
+.viz-kicker { font-size: 0.75rem; font-weight: 700; color: var(--paper); background: var(--accent); border-radius: 999px; padding: 0 0.6rem; line-height: 1.8; }
+.viz-title { font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+.viz-sub { width: 100%; font-size: 0.8rem; color: var(--muted); }
+.viz-note { margin-top: 0.6rem; font-size: 0.75rem; color: var(--muted); }
+.viz-anchor { display: block; position: relative; top: -5rem; }
+.viz-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.viz-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.viz-steps > li { border-top: 1px dashed var(--rule); padding-top: 0.75rem; }
+.viz-steps > li:first-child { border-top: 0; padding-top: 0; }
+.viz[data-stepping] [data-step-n]:not([data-on]) { display: none; }
+.viz[data-stepping] [data-step-n][data-on] { animation: viz-in 0.45s ease-out both; }
+.viz-step-title { font-weight: 700; margin-bottom: 0.4rem; }
+.viz-step-title b {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-inline-end: 0.4rem;
+  border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.85rem; line-height: 1;
+}
+.viz-halves { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.viz-half { border: 1px solid var(--rule); border-radius: 0.5rem; padding: 0.6rem 0.75rem; background: var(--paper-2); }
+.viz-half-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem; }
+.viz-stack { display: flex; gap: 2px; height: 2.1rem; }
+.viz-seg {
+  display: grid; place-items: center; border-radius: 4px; font-size: 0.8rem; font-weight: 700; line-height: 1;
+  color: #fff; white-space: nowrap; overflow: hidden;
+}
+.viz-seg[data-who="za"] { background: var(--viz-za); }
+.viz-seg[data-who="bk"] { background: var(--viz-bk); color: #1d1206; }
+.viz-empty { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+.viz-joined { color: var(--ink-soft); }
+.viz-facts { display: flex; gap: 1.25rem; margin-top: 0.35rem; }
+.viz-facts div { display: flex; gap: 0.35rem; align-items: baseline; }
+.viz-facts dt { font-size: 0.8rem; color: var(--muted); }
+.viz-facts dd { font-weight: 700; font-size: 1.1rem; }
+.viz-math { font-size: 1rem; margin-bottom: 0.4rem; }
+.viz-math span { color: var(--muted); margin-inline: 0.3rem; }
+.viz-compare { display: grid; gap: 0.45rem; }
+.viz-row { display: grid; grid-template-columns: 7rem 1fr 4.5rem; align-items: center; gap: 0.6rem; }
+.viz-row-label { font-size: 0.85rem; color: var(--ink-soft); }
+.viz-row-value { font-weight: 700; }
+.viz-track { display: flex; gap: 2px; height: 1.9rem; border-radius: 4px; background: var(--paper-2); }
+.viz-fill {
+  display: grid; place-items: center; border-radius: 4px; font-size: 0.78rem; font-weight: 700; line-height: 1;
+  white-space: nowrap; overflow: hidden; color: #1d1206; transform-origin: right;
+}
+.viz-fill[data-kind="own"] { background: var(--viz-bk); }
+.viz-fill[data-kind="past"] {
+  background: repeating-linear-gradient(45deg, var(--viz-bk) 0 5px, transparent 5px 9px);
+  outline: 2px solid var(--viz-bk); outline-offset: -2px; color: var(--ink);
+  text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper);
+}
+.viz[data-stepping] [data-on] .viz-fill, .viz[data-stepping] [data-on] .viz-seg { animation: viz-grow 0.7s ease-out both; }
+.viz-quote {
+  border-inline-start: 4px solid var(--viz-bk); background: var(--paper-2); border-radius: 0.4rem;
+  padding: 0.5rem 0.9rem; color: var(--ink);
+}
+.viz-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.9rem; font-size: 0.78rem; color: var(--ink-soft); }
+.viz-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.viz-legend i { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; }
+.viz-legend i[data-who="za"] { background: var(--viz-za); }
+.viz-legend i[data-who="bk"] { background: var(--viz-bk); }
+.viz-legend i[data-kind="past"] { background: repeating-linear-gradient(45deg, var(--viz-bk) 0 3px, transparent 3px 6px); outline: 2px solid var(--viz-bk); outline-offset: -2px; }
+.viz-table { margin-top: 0.75rem; font-size: 0.85rem; }
+.viz-table summary { cursor: pointer; color: var(--accent); }
+.viz-table .data-table { margin-top: 0.5rem; }
+
+/* chart */
+.viz-chart { position: relative; }
+.viz-chart svg { width: 100%; height: auto; display: block; overflow: visible; font-size: 11px; }
+.viz-grid line { stroke: var(--rule); stroke-width: 1; }
+.viz-grid text, .viz-xlabel { fill: var(--muted); }
+.viz-axis { stroke: var(--muted); stroke-width: 1; }
+.viz-bar { fill: var(--viz-za); }
+.viz-hit { fill: transparent; }
+.viz-day { outline: none; cursor: default; }
+.viz-day[data-hover] .viz-bar, .viz-day:focus-visible .viz-bar { fill: var(--accent); }
+.viz-day:focus-visible .viz-hit { fill: var(--accent-soft); }
+.viz-runlabel { fill: var(--ink); font-weight: 700; }
+.viz-runlabel-in { fill: #fff; paint-order: stroke; stroke: var(--viz-za); stroke-width: 3px; }
+.viz-ref line { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.viz-ref text { fill: var(--ink); font-weight: 700; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.viz-tip {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+  background: var(--ink); color: var(--paper); font-size: 0.8rem; line-height: 1.8; padding: 0 0.55rem; border-radius: 0.35rem;
+}
+.viz-cards { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin-top: 0.9rem; }
+.viz-card {
+  display: grid; gap: 0.1rem; border: 1px solid var(--rule); border-radius: 0.5rem; padding: 0.5rem 0.75rem;
+  background: var(--paper-2); font-size: 0.8rem; color: var(--ink-soft);
+}
+.viz-card b { font-size: 1.25rem; color: var(--ink); }
+.viz-card-n { color: var(--accent); font-weight: 700; }
+.viz-summary { margin-top: 0.9rem; width: 100%; }
+.viz-summary caption { caption-side: top; text-align: start; font-weight: 700; margin-bottom: 0.3rem; }
+.viz-summary tfoot td { font-weight: 400; background: var(--paper-2); }
+.viz-ok { color: var(--accent); }
+
+@keyframes viz-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes viz-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.viz-seg { transform-origin: right; }
+@media (prefers-reduced-motion: reduce) {
+  .viz [data-on], .viz .viz-fill, .viz .viz-seg { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .viz-seg, .viz-fill, .viz-bar { forced-color-adjust: none; }
+}
+.viz-sum { display: inline-block; font-weight: 700; margin-inline: 0.2rem; }
+.viz-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin-top: 0.35rem; font-size: 0.8rem; color: var(--ink-soft); }
+.viz-key i { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 3px; background: var(--viz-bk); }
+.viz-key i[data-kind="past"] { background: repeating-linear-gradient(45deg, var(--viz-bk) 0 3px, transparent 3px 6px); outline: 2px solid var(--viz-bk); outline-offset: -2px; margin-inline-start: 0.5rem; }
+@media (max-width: 30rem) { .viz { padding-inline: 0.8rem; } .viz-row { grid-template-columns: 5.5rem 1fr 3.8rem; gap: 0.4rem; } }
+.viz-steps > li, .viz-halves > *, .viz-row > * { min-width: 0; }
+.viz-stack, .viz-track { min-width: 0; }
