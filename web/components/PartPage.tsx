@@ -8,6 +8,7 @@ import { type BookExport, bookTitle, sectionHasLang } from "@/lib/api";
 import { digits, href, LANGS, t, type Lang } from "@/lib/i18n";
 import { m } from "@/lib/i18n-modes";
 import { ogImage } from "@/lib/og";
+import { openGraph } from "@/lib/seo";
 import { bookParts, minutes, partSteps } from "@/lib/units";
 
 /**
@@ -43,7 +44,7 @@ export function partMetadata({ lang, book, parts, part }: PartPageData): Metadat
   return {
     title: `${partLabel(part, parts, lang)} — ${bookTitle(book, lang)}`,
     description: `${bookTitle(book, lang)}: ${partLabel(part, parts, lang)}`,
-    openGraph: { type: "book", title: partLabel(part, parts, lang), images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] },
+    openGraph: openGraph(lang, path, { type: "book", title: partLabel(part, parts, lang), images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] }),
     alternates: {
       canonical: href(lang, path),
       languages: { ...Object.fromEntries(langs.map((l) => [l, href(l, path)])), "x-default": href("ur", path) },

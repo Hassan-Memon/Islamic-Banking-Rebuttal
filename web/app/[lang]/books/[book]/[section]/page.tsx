@@ -25,6 +25,7 @@ import {
 import { digits, href, isLang, LANGS, t, type Lang } from "@/lib/i18n";
 import { normalizeForSearch } from "@/lib/normalize";
 import { ogImage } from "@/lib/og";
+import { bookRef, openGraph } from "@/lib/seo";
 import { REVIEWED_TITLE } from "@/lib/quotes";
 import { SITE } from "@/lib/site";
 import { strip } from "@/lib/text";
@@ -86,7 +87,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       canonical: href(lang, memberOf ? `/books/${book.slug}/${memberOf.lead.slug}/` : path),
       languages: { ...Object.fromEntries(langs.map((l) => [l, href(l, path)])), "x-default": href("ur", path) },
     },
-    openGraph: { type: "article", title, images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] },
+    openGraph: openGraph(lang, memberOf ? `/books/${book.slug}/${memberOf.lead.slug}/` : path,
+      { type: "article", title, images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] }),
   };
 }
 
@@ -142,7 +144,7 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
         name: title,
         url,
         inLanguage: lang,
-        isPartOf: { "@type": "Book", name: bookTitle(book, lang), author: book.author ? { "@type": "Person", name: personName(book.author, lang) } : undefined },
+        isPartOf: bookRef(book, lang),
         ...(lang !== "ur" ? { translationOfWork: { "@type": "Chapter", name: section.title_ur, inLanguage: "ur", url: `${SITE.url}${href("ur", path)}` } } : {}),
         pageStart: section.page_from ?? undefined,
         pageEnd: section.page_to ?? undefined,

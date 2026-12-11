@@ -12,7 +12,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
 
   function add(path: string, langs: Lang[], priority: number) {
-    const languages = Object.fromEntries(langs.map((l) => [l, `${SITE.url}${href(l, path)}`]));
+    const languages: Record<string, string> = Object.fromEntries(langs.map((l) => [l, `${SITE.url}${href(l, path)}`]));
+    // Urdu is the original; a page with no Urdu version falls back to its first language.
+    languages["x-default"] = languages.ur ?? languages[langs[0]];
     for (const l of langs) entries.push({ url: `${SITE.url}${href(l, path)}`, priority, alternates: { languages } });
   }
 
