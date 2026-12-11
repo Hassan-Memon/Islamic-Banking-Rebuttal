@@ -67,8 +67,9 @@ please review a section. Use the **"Send a correction"** button on any page, or 
 
 ## Adab
 
-The discussion is about the evidence, not about persons. All the senior Ulama, on every side of these
-questions, are held in full respect.
+**Firm on the issue, respectful to the person.** This repository rebuts the *prevailing practice* of
+Islamic banking openly and on the evidence. It is never an attack on any scholar. All the senior Ulama,
+on every side of these questions, are held in full respect.
 
 ## Maintainer
 
