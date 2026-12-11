@@ -4,7 +4,7 @@ import { digits, href, type Lang } from "@/lib/i18n";
 import { m } from "@/lib/i18n-modes";
 import {
   bookParts, contracts, excerpt, madhabOf, MADHAB_ORDER, minutes, type Part, pathSteps, type Step, type Unit,
-  violationOf, violationParts,
+  violationParts,
 } from "@/lib/units";
 import { type BlockLabels, BlockView, layoutBlocks } from "./BlockView";
 
@@ -96,48 +96,6 @@ export function PartOf({ unit, book, lang }: { unit: Unit; book: BookExport; lan
         {sectionTitle(unit.lead, lang)}
       </Link>
     </p>
-  );
-}
-
-/** Dossier: which امر this is (of how many), and the parts of the امر as a strip of links. */
-export function DossierNav({ book, section, lang }: { book: BookExport; section: Section; lang: Lang }) {
-  const d = m(lang);
-  const lead = section.template === "violation" ? section : violationOf(book, section.slug);
-  if (!lead) return null;
-  const c = contracts(book).find((x) => x.items.some((i) => i.slug === lead.slug));
-  const n = c ? c.items.findIndex((i) => i.slug === lead.slug) + 1 : 0;
-  const parts = [lead, ...violationParts(book, lead)].filter((s) => sectionHasLang(s, lang));
-  return (
-    <nav aria-label={d.inThisItem} className="mt-4 rounded-xl border border-rule bg-paper-2 p-3">
-      {c && (
-        <p className="mb-2 text-sm text-muted">
-          <Link prefetch={false} href={link(lang, book, c.head.slug)} className="hover:text-accent">{sectionTitle(c.head, lang)}</Link>
-          {" · "}{d.itemOf(digits(n, lang), digits(c.items.length, lang))}
-        </p>
-      )}
-      {c && (
-        <div className="strip mb-2" aria-label={d.itemsTitle(digits(c.items.length, lang))}>
-          {c.items.filter((s) => sectionHasLang(s, lang)).map((s, i) => (
-            <Link key={s.slug} prefetch={false} href={link(lang, book, s.slug)} aria-current={s.slug === lead.slug ? "true" : undefined} title={sectionTitle(s, lang)}>
-              {digits(i + 1, lang)}
-            </Link>
-          ))}
-        </div>
-      )}
-      {parts.length > 1 && (
-        <ol className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {parts.map((s) => (
-            <li key={s.slug} className="flex items-center gap-1">
-              {s.template && s.template !== "violation" && <TplChip tpl={s.template} lang={lang} />}
-              <Link prefetch={false} href={link(lang, book, s.slug)} aria-current={s.slug === section.slug ? "page" : undefined}
-                className={s.slug === section.slug ? "font-bold text-accent" : "text-ink-soft hover:text-accent"}>
-                {sectionTitle(s, lang)}
-              </Link>
-            </li>
-          ))}
-        </ol>
-      )}
-    </nav>
   );
 }
 
@@ -250,7 +208,7 @@ export const partHref = (lang: Lang, book: BookExport, n: number) => href(lang, 
 /** The label of a part: «مسئلہ ۲ · تکافل», or the introduction's title alone. */
 export function partLabel(part: Part, parts: Part[], lang: Lang): string {
   if (!part.masala) return part.title[lang];
-  const i = parts.filter((p) => p.masala).indexOf(part) + 1;
+  const i = parts.filter((p) => p.masala).findIndex((p) => p.n === part.n) + 1; // by number: callers may build parts twice
   return `${m(lang).masalaNo(digits(i, lang))} · ${part.title[lang]}`;
 }
 

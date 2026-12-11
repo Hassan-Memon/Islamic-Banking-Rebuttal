@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOutline } from "@/components/BookOutline";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { ContinueReading } from "@/components/ContinueReading";
 import { AlternateLinks } from "@/components/LanguageMenu";
 import { DossierLanding, PartsLanding, PrimerPath } from "@/components/ModeViews";
 import { ShowProgress } from "@/components/Progress";
@@ -129,6 +130,7 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
               {d.startReading}
             </Link>
           )}
+          <ContinueReading book={book.slug} lang={lang} label={d.toc.continueReading} />
           {book.pdf_url && (
             <a href={book.pdf_url} className="rounded-lg border border-accent px-5 leading-10 text-accent hover:bg-accent-soft" dir={META[lang].dir}>
               PDF
@@ -151,11 +153,11 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
       {book.reading_mode === "dossier" && <DossierLanding book={book} lang={lang} />}
       <Downloads book={book} lang={lang} />
       {book.reading_mode === "review" ? (
-        <div className="mt-10">
+        <div className="mt-10" id="contents">
           <BookOutline book={book} lang={lang} />
         </div>
       ) : hasParts ? null : (
-        <details className="mt-10 rounded-2xl border border-rule p-5">
+        <details className="mt-10 rounded-2xl border border-rule p-5" id="contents">
           <summary className="cursor-pointer font-bold text-accent">{d.contents}</summary>
           <div className="mt-4"><BookOutline book={book} lang={lang} rootsOnly /></div>
         </details>
