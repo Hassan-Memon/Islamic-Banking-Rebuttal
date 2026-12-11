@@ -114,9 +114,14 @@ advanced qualification in Ifta and Fiqh, conducted in Arabic, from Dar ul Iftaa,
 Karachi (2022–2025), the Jamia that publishes these books, and teaches Arabic to international students.
 
 As an AI and software engineer with 4+ years in production systems, he has designed and deployed a
-multi-agent LLM system with human-in-the-loop review for a Doha company, led the development of a full-text
-search platform over a large corpus of classical Arabic texts used daily by 100–150 students and scholars,
-and led the backend of a production retrieval-augmented chatbot platform. The AI-assisted Urdu ↔ Arabic ↔
+multi-agent LLM system with human-in-the-loop review for a Doha company, and led the backend of a production
+retrieval-augmented chatbot platform. His sister project to this one is
+**[Tehqeeqat-e-Hadees](https://tehqeqatehadees.com/)** (تحقیقاتِ حدیث), the research of Mufti Tariq Amir Khan on
+unreliable narrations, searchable by narration, chapter, narrator and printed page: he proposed it in 2021 as a
+student of Mufti sahib and a junior developer at Techwards, which built it and carries its running costs, and he
+rebuilt it in his own time in 2026. It serves 100–150 students and scholars a day, and its
+[offline app](https://app.tehqeqatehadees.com/) ([open source](https://github.com/Hassan-Memon/hadith-search-offline-apps))
+puts the whole collection on a phone or computer with no internet and no running cost. The AI-assisted Urdu ↔ Arabic ↔
 English translation pipeline behind this library, with its fiqh terminology memory, is his
 *TranslateBook AI*; his open-source infrastructure includes *AgentMesh* (a runtime for LLM agents) and
 *OpenInfer* (a privacy-aware router across local and cloud models). He is open to collaboration with
