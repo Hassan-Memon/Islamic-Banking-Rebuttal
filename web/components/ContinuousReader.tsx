@@ -4,16 +4,17 @@ import { useEffect } from "react";
 
 /**
  * Continuous reading. Near the end of a section the next one (by the page's own "next" link, so a
- * primer's وجہ units stay whole) is fetched as static HTML and appended. While reading, the address
- * bar, the tab title and the فہرست highlight follow the section on screen.
+ * primer's وجہ units stay whole) is fetched as static HTML and appended.
  *
  * Every section is still its own page with prev/next links: search engines and readers without
- * JavaScript get those. With this running, html.continuous hides the pager; if loading stops early
+ * JavaScript get those. Which section is being read (address bar, tab title, فہرست) is followed by
+ * the side index (components/SideIndexClient.tsx), told of each new section by a "reader:appended"
+ * event. With this running, html.continuous hides the pager; if loading stops early
  * (limit or error) a link to the section that would have come next ends the text.
  */
 const MAX_SECTIONS = 30;
 
-export function ContinuousReader({ book, nextLabel }: { book: string; nextLabel: string }) {
+export function ContinuousReader({ nextLabel }: { nextLabel: string }) {
   useEffect(() => {
     const reader = document.getElementById("reader");
     const host = document.getElementById("continuation");
@@ -26,43 +27,6 @@ export function ContinuousReader({ book, nextLabel }: { book: string; nextLabel:
     let loading = false;
     let loaded = 0;
     const controller = new AbortController();
-
-    // ── Which section is being read ───────────────────────────────
-    let active = reader.dataset.slug ?? "";
-    function activate(el: HTMLElement) {
-      const slug = el.dataset.slug;
-      if (!slug || slug === active) return;
-      active = slug;
-      if (el.dataset.href) history.replaceState(history.state, "", el.dataset.href);
-      if (el.dataset.title) document.title = el.dataset.title;
-      const links = document.querySelectorAll<HTMLAnchorElement>("[data-outline] a[data-slug]");
-      links.forEach((a) => {
-        a.removeAttribute("aria-current");
-        a.classList.remove("font-bold", "text-accent"); // the server marks the page's own section this way
-      });
-      const link = document.querySelector<HTMLAnchorElement>(`[data-outline] a[data-slug="${slug}"]`)
-        ?? document.querySelector<HTMLAnchorElement>(`[data-outline] a[data-slug="${el.dataset.parent}"]`);
-      if (link) {
-        link.setAttribute("aria-current", "page");
-        const box = link.closest<HTMLElement>("[data-outline-scroll]");
-        if (box) box.scrollTop = link.offsetTop - box.clientHeight / 3; // move the list, not the page
-      }
-      try {
-        const key = `read:${book}`;
-        const read = new Set<string>(JSON.parse(localStorage.getItem(key) || "[]"));
-        read.add(slug);
-        localStorage.setItem(key, JSON.stringify([...read]));
-      } catch {
-        /* private mode */
-      }
-    }
-    const spy = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && activate(e.target as HTMLElement)),
-      { rootMargin: "-35% 0px -60% 0px" },
-    );
-    const first = reader.querySelector<HTMLElement>("[data-chunk]")!;
-    first.dataset.title = document.title; // so scrolling back up restores this page's title
-    spy.observe(first);
 
     // ── Loading the next section ──────────────────────────────────
     async function loadNext() {
@@ -82,7 +46,8 @@ export function ContinuousReader({ book, nextLabel }: { book: string; nextLabel:
         Object.assign(part.dataset, { ...chunk.dataset, href: next, title: doc.title });
         part.append(...Array.from(chunk.childNodes).map((n) => document.importNode(n, true)));
         host!.append(part);
-        spy.observe(part);
+        // The side index (components/SideIndexClient.tsx) follows the new section from here.
+        document.dispatchEvent(new CustomEvent("reader:appended", { detail: { slug: part.dataset.slug } }));
         loaded += 1;
         next = doc.querySelector<HTMLAnchorElement>("#reader [data-pager] a[data-next]")?.getAttribute("href") ?? null;
       } catch {
@@ -124,12 +89,11 @@ export function ContinuousReader({ book, nextLabel }: { book: string; nextLabel:
 
     return () => {
       controller.abort();
-      spy.disconnect();
       stop();
       cancelAnimationFrame(frame);
       html.classList.remove("continuous");
     };
-  }, [book, nextLabel]);
+  }, [nextLabel]);
 
   return null;
 }

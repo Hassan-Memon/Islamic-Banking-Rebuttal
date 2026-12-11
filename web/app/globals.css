@@ -119,7 +119,7 @@
 html {
   background: var(--paper);
   color: var(--ink);
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
 }
 
 body {
@@ -333,7 +333,7 @@ kbd { font-family: var(--font-latin); font-size: 0.75rem; border: 1px solid var(
 
 /* ── Rendering cost: Nastaliq shaping is expensive, so off-screen text is laid out only when scrolled to.
    contain-intrinsic-size "auto" remembers each block's real height once seen (no jump when scrolling back). */
-.block-body, .madhab-card, .unit-part, .hurmat-box, footer, aside nav {
+.block-body, .madhab-card, .unit-part, .hurmat-box, footer, aside nav:not(.toc-scroll) {
   content-visibility: auto;
   contain-intrinsic-size: auto 10rem;
 }
@@ -479,3 +479,186 @@ html.continuous [data-pager], html.continuous .chapter-list { display: none; }
 @media (max-width: 30rem) { .viz { padding-inline: 0.8rem; } .viz-row { grid-template-columns: 5.5rem 1fr 3.8rem; gap: 0.4rem; } }
 .viz-steps > li, .viz-halves > *, .viz-row > * { min-width: 0; }
 .viz-stack, .viz-track { min-width: 0; }
+
+/* ── Side index (components/SideIndex.tsx, SideIndexClient.tsx) ──────────────────────────────────
+   One list: a sticky rail on the inline-start side from 1024px, a bottom sheet below.
+   The header height comes from the page (SideIndexClient sets --header-h); these are its sizes
+   before JavaScript, so nothing moves when it runs. */
+:root { --header-h: 89px; }
+@media (min-width: 768px) { :root { --header-h: 57px; } }
+
+.toc {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 50;
+  display: flex; flex-direction: column; max-height: 85dvh;
+  background: color-mix(in oklch, var(--paper) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-top-left-radius: 1rem; border-top-right-radius: 1rem;
+  box-shadow: 0 -8px 32px oklch(0% 0 0 / 0.18), 0 0 0 1px var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(100%); visibility: hidden;
+  transition: transform 0.25s ease-out, visibility 0s linear 0.25s;
+  font-size: 0.95rem; line-height: 2.1;
+}
+.toc[data-open] { transform: none; visibility: visible; transition: transform 0.25s ease-out; }
+html:not(.toc-ready) .toc { display: none; } /* phones without JavaScript: the summary row links to the book page */
+.toc [hidden], .toc-pill[hidden], .toc-backdrop[hidden] { display: none !important; }
+html[lang="ar"] .toc { font-family: var(--font-arabic); line-height: 1.8; }
+html[lang="en"] .toc { font-family: var(--font-latin); font-size: 0.875rem; line-height: 1.5; }
+.toc [lang="ar"] { font-family: var(--font-arabic); line-height: 1.8; }
+
+.toc-backdrop { position: fixed; inset: 0; z-index: 45; background: oklch(0% 0 0 / 0.35); opacity: 0; transition: opacity 0.25s ease-out; }
+.toc-backdrop[data-show] { opacity: 1; }
+html.toc-lock { overflow: hidden; }
+
+.toc-bar { touch-action: none; padding: 0 0.75rem; cursor: grab; }
+.toc-handle { display: block; width: 2.5rem; height: 4px; border-radius: 999px; background: var(--rule); margin: 0.5rem auto 0.25rem; }
+.toc-bar-row { display: flex; align-items: center; gap: 0.25rem; }
+.toc-tabs { display: flex; gap: 2px; margin-inline-end: auto; padding: 3px; border-radius: 999px; background: var(--paper-2); }
+.toc-tabs button { border-radius: 999px; padding: 0 0.85rem; font-size: 0.85rem; line-height: 2; color: var(--ink-soft); cursor: pointer; }
+.toc-tabs button[aria-selected="true"] { background: var(--paper); color: var(--accent); font-weight: 700; box-shadow: var(--shadow); }
+.toc-icon-btn { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: var(--ink-soft); cursor: pointer; }
+.toc-icon-btn:hover { background: var(--paper-2); color: var(--ink); }
+
+.toc-head { padding: 0.25rem 1rem 0.5rem; }
+.toc-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--accent); }
+.toc-count { font-weight: 400; font-size: 0.8em; color: var(--muted); white-space: nowrap; }
+.toc-filter { position: relative; margin-top: 0.35rem; }
+.toc-filter svg { position: absolute; inset-inline-start: 0.6rem; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+.toc-filter input {
+  width: 100%; height: 2.25rem; padding-inline: 2rem 0.6rem; border: 1px solid var(--rule); border-radius: 0.5rem;
+  background: var(--paper); color: var(--ink); font-size: 0.9rem; line-height: normal;
+}
+.toc-filter input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 20%, transparent); }
+.toc-progress { margin-top: 0.5rem; height: 2px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.toc-progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 0.2s ease-out; }
+.toc-progress:dir(rtl) span { transform-origin: right; }
+
+.toc-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-gutter: stable; padding: 0.25rem 0.75rem 1rem;
+}
+.toc-scroll[data-more-up] { mask-image: linear-gradient(to bottom, transparent, #000 1.5rem); }
+.toc-scroll[data-more-down] { mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent); }
+.toc-scroll[data-more-up][data-more-down] { mask-image: linear-gradient(to bottom, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); }
+
+/* One hairline track; the active row's marker slides along it. */
+.toc-track { position: relative; }
+.toc-track::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 1px; background: var(--rule); }
+.toc-marker {
+  position: absolute; top: 0; inset-inline-start: -0.5px; z-index: 1; width: 2px; height: 0; border-radius: 2px;
+  background: var(--accent); opacity: 0; transition: transform 0.2s ease-out, height 0.2s ease-out, opacity 0.2s;
+}
+.toc-list, .toc-kids ol { list-style: none; margin: 0; padding: 0; }
+
+.toc-row {
+  display: flex; align-items: center; gap: 0.5rem; min-width: 0;
+  margin-inline-start: 0.4rem; padding: 0.2rem 0.5rem; border-radius: 0.4rem;
+  color: var(--ink-soft); transition: background-color 0.15s, color 0.15s;
+}
+.toc-row:hover { background: color-mix(in oklch, var(--ink) 5%, transparent); color: var(--ink); }
+.toc-row[aria-current] { color: var(--accent); font-weight: 700; background: color-mix(in oklch, var(--accent) 9%, transparent); }
+.toc-row[data-read]:not([aria-current]) { color: var(--muted); }
+@media (pointer: coarse) { .toc-row { min-height: 44px; } }
+
+.toc-num {
+  position: relative; flex: none; display: grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding-inline: 0.25rem;
+  border-radius: 999px; background: var(--paper-2); color: var(--muted);
+  font-size: 0.8125rem; line-height: 1; font-variant-numeric: tabular-nums; font-weight: 400;
+}
+.toc-num[data-dot] { background: none; }
+.toc-num[data-dot]::before { content: ""; width: 5px; height: 5px; border-radius: 999px; background: var(--rule); }
+.toc-row[aria-current] .toc-num:not([data-dot]) { background: var(--accent); color: var(--paper); }
+.toc-row[aria-current] .toc-num[data-dot]::before { background: var(--accent); width: 7px; height: 7px; }
+/* Read: a tick in place of the number, a filled dot in place of the empty one. */
+.toc-row[data-read]:not([aria-current]) .toc-num:not([data-dot]) { color: transparent; }
+.toc-row[data-read]:not([aria-current]) .toc-num:not([data-dot])::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 0.7rem; height: 0.7rem; background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.toc-row[data-read]:not([aria-current]) .toc-num[data-dot]::before { background: var(--accent); opacity: 0.55; }
+
+.toc-label {
+  flex: 1; min-width: 0; overflow: hidden; text-wrap: pretty;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.toc-label .tpl-chip { margin-inline-end: 0.35rem; font-size: 0.7rem; line-height: 1.6; vertical-align: middle; font-weight: 400; }
+.toc-badge {
+  flex: none; padding: 0 0.45rem; border: 1px solid var(--rule); border-radius: 999px;
+  font-size: 0.72rem; line-height: 1.6; color: var(--muted); white-space: nowrap; font-weight: 400;
+}
+
+.toc-group { margin-top: 0.9rem; }
+.toc-group:first-child { margin-top: 0; }
+.toc-group .toc-row { font-weight: 700; color: var(--accent); }
+.toc-group .toc-label { flex: 0 1 auto; }
+.toc-group .toc-row::after { content: ""; flex: 1 0 1rem; height: 1px; background: var(--rule); }
+
+/* Level 2 opens under the entry being read. */
+.toc-kids { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.2s ease-out; }
+.toc-kids > ol { overflow: hidden; min-height: 0; padding-inline-start: 1.1rem; }
+li[data-open] > .toc-kids { grid-template-rows: 1fr; }
+.toc-kids .toc-row { font-size: 0.93em; }
+.toc-kids .toc-num { min-width: 0.9rem; }
+
+.toc-empty { padding: 0.75rem; color: var(--muted); font-size: 0.9rem; }
+.toc-empty button { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.toc mark { background: color-mix(in oklch, var(--gold) 35%, transparent); color: inherit; border-radius: 2px; }
+
+@media (max-width: 1023.98px) {
+  .toc[data-tab="section"] .toc-list > li:not([data-branch]) { display: none; }
+}
+@media (min-width: 1024px) {
+  .toc {
+    position: sticky; top: calc(var(--header-h) + 1rem); inset-inline: auto; bottom: auto; z-index: auto; align-self: start;
+    max-height: calc(100dvh - var(--header-h) - 2rem); padding: 0;
+    background: none; backdrop-filter: none; box-shadow: none; border-radius: 0;
+    transform: none; visibility: visible; transition: none;
+  }
+  html:not(.toc-ready) .toc { display: flex; }
+  .toc-bar, .toc-backdrop, .toc-pill { display: none !important; }
+  .toc-head { padding: 0 0 0.5rem; }
+  .toc-scroll { padding: 0.25rem 0 1rem; }
+  .toc-row { margin-inline-start: 0.25rem; }
+}
+
+/* The collapsed row at the top of the text (below 1024px). */
+.toc-summary {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.3rem 0.75rem;
+  border: 1px solid var(--rule); border-radius: 0.75rem; background: var(--paper-2); color: var(--ink);
+}
+.toc-summary:hover { border-color: var(--accent); }
+.toc-summary .toc-icon { flex: none; color: var(--accent); }
+.toc-summary-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.9; }
+.toc-summary-title { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+.toc-summary-now { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.92rem; color: var(--ink-soft); }
+.toc-summary-now [lang="ar"], .toc-pill-label [lang="ar"] { font-family: var(--font-arabic); }
+.toc-chevron { flex: none; color: var(--muted); }
+html[lang="en"] .toc-summary, html[lang="en"] .toc-pill { font-family: var(--font-latin); line-height: 1.5; }
+html[lang="en"] .toc-summary-text { line-height: 1.5; }
+
+/* The floating pill (phones): the heading being read and a progress ring. */
+.toc-pill {
+  position: fixed; z-index: 40; bottom: calc(1rem + env(safe-area-inset-bottom)); inset-inline-end: 1rem;
+  display: flex; align-items: center; gap: 0.5rem; max-width: min(18rem, calc(100vw - 2rem));
+  padding-block: 0.3rem; padding-inline: 0.35rem 0.9rem; border-radius: 999px;
+  background: color-mix(in oklch, var(--paper) 88%, transparent); backdrop-filter: blur(14px);
+  box-shadow: var(--shadow), 0 0 0 1px var(--rule); color: var(--ink); cursor: pointer;
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+.toc-pill[data-show] { opacity: 1; transform: none; pointer-events: auto; }
+.toc-ring { flex: none; width: 2rem; height: 2rem; transform: rotate(-90deg); }
+.toc-ring circle { fill: none; stroke: var(--rule); stroke-width: 3; }
+.toc-ring [data-ring] { stroke: var(--accent); stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; transition: stroke-dashoffset 0.2s; }
+.toc-pill-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9rem; line-height: 2.1; }
+
+/* After a jump, the heading arrived at glows briefly so the eye finds it. */
+@keyframes toc-arrive { from { background: color-mix(in oklch, var(--gold) 32%, transparent); } to { background: transparent; } }
+.toc-arrive { animation: toc-arrive 1.2s ease-out; border-radius: 0.3rem; }
+.toc-arrive:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toc, .toc *, .toc-pill, .toc-backdrop { transition: none !important; }
+}
+@media print {
+  .toc, .toc-pill, .toc-summary, .toc-backdrop { display: none !important; }
+}

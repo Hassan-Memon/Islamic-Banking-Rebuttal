@@ -12,7 +12,8 @@
     "fonts": "uv run --no-project --with fonttools --with brotli --with uharfbuzz python scripts/subset-fonts.py",
     "lighthouse": "lhci autorun",
     "og": "node scripts/make-og-books.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:unit": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "next": "16.4.6",

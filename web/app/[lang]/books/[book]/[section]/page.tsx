@@ -2,19 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlockView, layoutBlocks } from "@/components/BlockView";
-import { BookOutline } from "@/components/BookOutline";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { CopyHandler } from "@/components/CopyHandler";
 import { CorrectionLink } from "@/components/CorrectionLink";
 import { AlternateLinks } from "@/components/LanguageMenu";
 import { DisplayToggle } from "@/components/TranslationToggle";
 import { ViewToggle } from "@/components/ViewToggle";
-import { DossierNav, GlossaryCards, PartOf, partHref, partLabel, PrimerUnitBody, TplChip } from "@/components/ModeViews";
+import { GlossaryCards, PartOf, partHref, partLabel, PrimerUnitBody, TplChip } from "@/components/ModeViews";
 import { MarkRead } from "@/components/Progress";
 import { ContinuousReader } from "@/components/ContinuousReader";
+import { SideIndex, TocSummary } from "@/components/SideIndex";
 import { loadPart, PartPage, partMetadata, partSlugs } from "@/components/PartPage";
 import { Figure } from "@/components/figures/Figures";
 import { withFigures } from "@/lib/figures";
+import { bookToc } from "@/lib/toc";
 import { bookParts, partOf, primerUnit } from "@/lib/units";
 import { m } from "@/lib/i18n-modes";
 import {
@@ -121,6 +122,9 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
   const prevOk = prev && sectionHasLang(prev, lang) && (!partSlugs || partSlugs.has(prev.slug)) ? prev : null;
   const nextOk = next && sectionHasLang(next, lang) && (!partSlugs || partSlugs.has(next.slug)) ? next : null;
   const nextPart = inPart && !nextOk && next ? inPart.next : null;
+  // The side index: the whole book, or this part alone for a book read one part at a time.
+  const toc = { book: book.slug, lang, current: section.slug, items: bookToc(book, lang, inPart?.part.sections.map((s) => s.slug)),
+    title: inPart ? partLabel(inPart.part, parts, lang) : d.contents };
 
   const crumbs = [
     { href: href(lang), label: d.nav.home },
@@ -167,21 +171,10 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
       <CopyHandler title={`${title} — ${bookTitle(book, lang)}`} copiedLabel={d.copied} />
       <Breadcrumb items={crumbs} label={d.breadcrumb} />
 
-      <div className="mt-4 grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside className="order-2 lg:order-1">
-          <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto relative" data-outline-scroll="">
-            {inPart ? (
-              <BookOutline
-                book={book} lang={lang} current={section.slug} only={inPart.part.sections.map((s) => s.slug)}
-                title={partLabel(inPart.part, parts, lang)}
-              />
-            ) : (
-              <BookOutline book={book} lang={lang} current={section.slug} />
-            )}
-          </div>
-        </aside>
+      <div className="mt-4 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <SideIndex {...toc} />
 
-        <article className="order-1 lg:order-2 min-w-0" id="reader" data-slug={section.slug}>
+        <article className="min-w-0" id="reader" data-slug={section.slug}>
           {/* data-chunk: what continuous reading copies from this page into the one being read (components/ContinuousReader.tsx). */}
           <div data-chunk="" data-slug={section.slug} data-parent={section.parent_slug ?? ""} data-href={href(lang, path)}>
           <header className="border-b border-rule pb-4">
@@ -200,7 +193,7 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
             <AlternateLinks label={d.alsoIn} links={otherLangs.map((l) => ({ lang: l, href: href(l, path) }))} />
             {machine && <p className="notice mt-3">{d.translationNotice}</p>}
             {memberOf && <PartOf unit={memberOf} book={book} lang={lang} />}
-            {mode === "dossier" && <DossierNav book={book} section={section} lang={lang} />}
+            <div className="mt-3 lg:hidden" data-page-only=""><TocSummary {...toc} /></div>
             <div className="mt-3 flex flex-wrap items-center gap-3" data-page-only="">
               <ViewToggle labels={{ group: d.viewLabel, full: d.full, headings: d.headingsOnly }} />
               {lang === "ur" && otherLangs.length > 0 && (
@@ -248,7 +241,7 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
           </div>
           <div id="continuation" />
           <div id="continuation-end" aria-hidden="true" />
-          <ContinuousReader book={book.slug} nextLabel={nextOk ? `${d.next}: ${sectionTitle(nextOk, lang)}` : d.next} />
+          <ContinuousReader nextLabel={nextOk ? `${d.next}: ${sectionTitle(nextOk, lang)}` : d.next} />
 
           <nav aria-label={`${d.prev} / ${d.next}`} className="mt-10 grid gap-4 sm:grid-cols-2" data-pager="">
             {prevOk ? (

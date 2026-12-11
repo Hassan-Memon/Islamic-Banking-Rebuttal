@@ -65,6 +65,22 @@ type Dict = {
   alsoIn: string;
   contents: string;
   issuesOpen: (n: string) => string;
+  /** The side index (components/SideIndex.tsx). Counts take a number: plural forms differ by language. */
+  toc: {
+    count: (n: number) => string;
+    open: string;
+    close: string;
+    filter: string;
+    noMatch: string;
+    clear: string;
+    prev: string;
+    next: string;
+    thisSection: string;
+    wholeBook: string;
+    progress: (pct: number) => string;
+    read: string;
+    continueReading: string;
+  };
   // reader
   quotation: string;
   review: string;
@@ -140,6 +156,21 @@ export const DICT: Record<Lang, Dict> = {
     alsoIn: "یہ کتاب ان زبانوں میں بھی:",
     contents: "فہرستِ مضامین",
     issuesOpen: (n) => `${n} مسائل`,
+    toc: {
+      count: (n) => `${digits(n, "ur")} ${n === 1 ? "عنوان" : "عنوانات"}`,
+      open: "فہرست کھولیں",
+      close: "فہرست بند کریں",
+      filter: "فہرست میں تلاش",
+      noMatch: "کوئی عنوان نہیں ملا",
+      clear: "صاف کریں",
+      prev: "پچھلا حصہ",
+      next: "اگلا حصہ",
+      thisSection: "یہ حصہ",
+      wholeBook: "پوری کتاب",
+      progress: (pct) => `${digits(pct, "ur")}٪ پڑھا گیا`,
+      read: "پڑھا ہوا",
+      continueReading: "جہاں چھوڑا تھا وہیں سے پڑھیں",
+    },
     quotation: "اقتباس",
     review: "جائزہ",
     page: "صفحہ",
@@ -213,6 +244,21 @@ export const DICT: Record<Lang, Dict> = {
     alsoIn: "This book is also available in:",
     contents: "Contents",
     issuesOpen: (n) => `${n} issues`,
+    toc: {
+      count: (n) => `${n} ${n === 1 ? "entry" : "entries"}`,
+      open: "Open contents",
+      close: "Close contents",
+      filter: "Filter contents",
+      noMatch: "No heading matches",
+      clear: "Clear",
+      prev: "Previous section",
+      next: "Next section",
+      thisSection: "This section",
+      wholeBook: "Whole book",
+      progress: (pct) => `${pct}% read`,
+      read: "Read",
+      continueReading: "Continue where you left off",
+    },
     quotation: "Quotation",
     review: "Review",
     page: "p.",
@@ -286,6 +332,27 @@ export const DICT: Record<Lang, Dict> = {
     alsoIn: "هذا الكتاب متاح أيضًا بـ:",
     contents: "فهرس الموضوعات",
     issuesOpen: (n) => `${n} مسألة`,
+    toc: {
+      count: (n) => {
+        const d = digits(n, "ar");
+        if (n === 1) return "عنوان واحد";
+        if (n === 2) return "عنوانان";
+        if (n % 100 >= 3 && n % 100 <= 10) return `${d} عناوين`;
+        return `${d} عنوانًا`;
+      },
+      open: "افتح الفهرس",
+      close: "أغلق الفهرس",
+      filter: "ابحث في الفهرس",
+      noMatch: "لا يوجد عنوان مطابق",
+      clear: "امسح",
+      prev: "القسم السابق",
+      next: "القسم التالي",
+      thisSection: "هذا القسم",
+      wholeBook: "الكتاب كله",
+      progress: (pct) => `قُرئ ${digits(pct, "ar")}٪`,
+      read: "مقروء",
+      continueReading: "تابع القراءة من حيث توقفت",
+    },
     quotation: "الاقتباس",
     review: "التعقيب",
     page: "ص",

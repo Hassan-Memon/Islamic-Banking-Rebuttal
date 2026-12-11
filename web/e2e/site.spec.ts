@@ -68,10 +68,68 @@ test("quotes name «غیر سودی بینکاری» only when their reference d
   await expect(page.locator('[data-origin="other"] .voice-label').first()).toHaveText("اقتباس");
 });
 
-test("dossier: every part of an امر shows the امور strip", async ({ page }) => {
+test("dossier: the side index groups the امور and opens the one being read", async ({ page }) => {
   await page.goto(DOSSIER_PART);
-  await expect(page.locator(".strip a")).toHaveCount(5);
-  await expect(page.locator('.strip a[aria-current="true"]')).toHaveText("۲");
+  const toc = page.locator("#toc");
+  await expect(toc.locator(".toc-group")).toHaveCount(2); // اجارہ بنوکیہ, مرابحہ بنوکیہ
+  const current = toc.locator("a[aria-current]");
+  await expect(current).toHaveAttribute("data-slug", "s021");
+  await expect(toc.locator('a[data-slug="s020"] .toc-num')).toHaveText("۲"); // the امر's printed number
+  await expect(toc.locator("li[data-open] > a")).toHaveAttribute("data-slug", "s020");
+  await expect(current).toBeInViewport();
+});
+
+test("side index: the longest section's row is in view and a jump lands under the header", async ({ page }) => {
+  await page.goto("/ur/books/ijara-bunukiya/s066/");
+  await expect(page.locator("html")).toHaveClass(/toc-ready/);
+  await expect(page.locator('#toc a[aria-current][data-slug="s066"]')).toBeInViewport();
+  await page.mouse.wheel(0, 2500);
+  await page.waitForTimeout(400);
+  await page.locator('#toc a[data-slug="s066"]').click();
+  await page.waitForTimeout(1500);
+  const top = await page.evaluate(() => document.querySelector('[data-chunk][data-slug="s066"]')!.getBoundingClientRect().top);
+  const header = await page.evaluate(() => document.querySelector("body > header")!.getBoundingClientRect().height);
+  expect(Math.abs(top - (header + 16))).toBeLessThan(6);
+});
+
+test("side index: filter keeps numbers, marks the match, and says when nothing matches", async ({ page }) => {
+  await page.goto("/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s048/");
+  await expect(page.locator("html")).toHaveClass(/toc-ready/);
+  const filter = page.locator("[data-toc-filter]");
+  await filter.fill("سود");
+  const rows = page.locator("#toc .toc-list > li:not([hidden]) > a");
+  expect(await rows.count()).toBeGreaterThan(3);
+  await expect(rows.first()).toBeInViewport();
+  await expect(rows.first().locator("mark")).toHaveCount(1);
+  expect(await rows.first().locator(".toc-num").innerText()).not.toBe("۱"); // original numbering kept
+  await filter.fill("qqqq");
+  await expect(page.locator("[data-toc-empty]")).toBeVisible();
+  await page.locator("[data-toc-clear]").click();
+  await expect(page.locator("#toc mark")).toHaveCount(0);
+});
+
+test("side index on a phone: a summary row and a sheet, not a list at the end", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await page.goto("/ur/books/ijara-bunukiya/s066/");
+  await expect(page.locator("html")).toHaveClass(/toc-ready/);
+  await expect(page.locator("#toc")).toBeHidden();
+  const summary = page.locator("[data-toc-summary]");
+  await expect(summary).toContainText("عقد سے قبل");
+  await summary.click();
+  await expect(page.locator('#toc[role="dialog"]')).toBeVisible();
+  await expect(page.locator('#toc a[aria-current][data-slug="s066"]')).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#toc")).toBeHidden();
+  await expect(summary).toBeFocused();
+  // reading down hides the pill; scrolling up brings it back
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.wheel(0, 700);
+    await page.waitForTimeout(150);
+  }
+  await expect(page.locator("[data-toc-pill]")).not.toHaveAttribute("data-show", "");
+  await page.mouse.wheel(0, -300);
+  await expect(page.locator("[data-toc-pill]")).toHaveAttribute("data-show", "");
+  await page.close();
 });
 
 test("Urdu typed in Arabic letter forms is shown in Urdu forms", async ({ page }) => {
@@ -81,7 +139,7 @@ test("Urdu typed in Arabic letter forms is shown in Urdu forms", async ({ page }
   expect(h1).not.toMatch(/[هيك]/);
 });
 
-test("continuous reading loads the next sections and moves the address and فہرست", async ({ page }) => {
+test("continuous reading loads the next sections and moves the address and the side index", async ({ page }) => {
   await page.goto(DOSSIER_START);
   await expect(page.locator("[data-pager]")).toBeHidden();
   for (let i = 0; i < 8; i++) {
@@ -91,10 +149,10 @@ test("continuous reading loads the next sections and moves the address and فہ�
   expect(await page.locator("#continuation > section").count()).toBeGreaterThanOrEqual(3);
   await expect(page).not.toHaveURL(/\/s010\/$/);
   const slug = new URL(page.url()).pathname.split("/").at(-2);
-  const current = page.locator("[data-outline] a[aria-current]");
+  const current = page.locator("#toc a[aria-current]");
   await expect(current).toHaveCount(1);
-  expect([slug, await page.locator(`#continuation [data-slug="${slug}"]`).getAttribute("data-parent")])
-    .toContain(await current.getAttribute("data-slug"));
+  expect(await current.getAttribute("data-slug")).toBe(slug);
+  await expect(current).toBeInViewport();
 });
 
 test("search groups results by book with filter chips", async ({ page }) => {
@@ -129,6 +187,10 @@ test("figures: Bakr's share steps through, and the balance table is drawn from t
   await expect(chart.locator(".viz-day")).toHaveCount(31);
   await expect(chart.locator(".viz-summary tfoot")).toContainText("۵۸،۱۹۴");
   await expect(chart.locator(".viz-ok")).toHaveCount(1); // the computed total matches the book's printed total
-  await chart.locator(".viz-day").nth(19).hover();
-  await expect(chart.locator(".viz-tip")).toHaveText("۲۰/جنوری: ۳،۰۰۰");
+  // Hover again until the page's scripts are listening (a hover before hydration shows nothing).
+  await expect(async () => {
+    await chart.locator(".viz-day").nth(18).hover();
+    await chart.locator(".viz-day").nth(19).hover();
+    await expect(chart.locator(".viz-tip")).toHaveText("۲۰/جنوری: ۳،۰۰۰", { timeout: 1000 });
+  }).toPass();
 });
