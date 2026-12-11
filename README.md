@@ -74,8 +74,9 @@ on every side of these questions, are held in full respect.
 ## Licence: free for everyone
 
 - **The books' content** (texts, translations, PDF and Word files):
-  **[CC BY-ND 4.0](LICENSE-CONTENT.md)**. Copy, print and share it freely, in any medium, as long as
-  it is **unchanged** and the author is **credited**. This follows the printed books, whose copyright
+  **[CC BY-ND 4.0](LICENSE-CONTENT.md)**. Copy, print, share, and even **print and sell** it, in any
+  medium, with no permission or payment needed, as long as it is **unchanged** and the author is
+  **credited**. Publishers and bookshops are welcome with all our hearts: spread the word of Haq. This follows the printed books, whose copyright
   page says «جملہ حقوق … بحق ناشر محفوظ نہیں ہیں».
 - **The software**: **[MIT](LICENSE)**. Reuse it to build a library for other books.
 
