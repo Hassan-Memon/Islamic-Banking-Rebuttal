@@ -126,6 +126,9 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # The action's default Wrangler is too old for a static-assets-only config (it asks for a
+          # script entry point). Wrangler 4 deploys web/wrangler.jsonc as is.
+          wranglerVersion: "4.157.0"
           workingDirectory: web
           command: deploy
 
