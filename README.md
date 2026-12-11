@@ -4,11 +4,19 @@
 
 ### “Non-Interest Banking”: A Fair Scholarly Review · «المصرفية غير الربوية»: دراسة علمية منصفة
 
-**A free, open-source, trilingual library of evidence-based fiqh research on prevailing Islamic banking,
-takaful and ijarah, by Hazrat Mawlana Mufti Ahmad Mumtaz Sahib (may Allah preserve him).**
+[![Books: CC BY-ND 4.0](https://img.shields.io/badge/books-CC%20BY--ND%204.0-2a7f62)](LICENSE-CONTENT.md)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-2a7f62)](LICENSE)
+[![Website](https://img.shields.io/badge/read-ur%20%C2%B7%20en%20%C2%B7%20ar-2a7f62)](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/)
+[![Discussions](https://img.shields.io/github/discussions/Hassan-Memon/Islamic-Banking-Rebuttal?color=2a7f62)](https://github.com/Hassan-Memon/Islamic-Banking-Rebuttal/discussions)
+
+**Is "Islamic banking" truly free of riba? Here is the evidence; judge for yourself.**
+
+A free, open-source, trilingual library of evidence-based fiqh research on prevailing Islamic banking,
+takaful, ijarah, murabahah, mudarabah and shirkah, by Hazrat Mawlana Mufti Ahmad Mumtaz Sahib (may Allah
+preserve him), with fourteen endorsements from senior Ulama.
 
 📖 **[Read online](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/)** · [اردو](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/) · [العربية](https://ghair-soodi-bankari.hassan-memon.workers.dev/ar/)
-&nbsp;|&nbsp; 💬 **[Discussions](https://github.com/Hassan-Memon/Islamic-Banking-Rebuttal/discussions)**
+&nbsp;|&nbsp; 💬 **[Discussions](https://github.com/Hassan-Memon/Islamic-Banking-Rebuttal/discussions)** (Urdu, Arabic and English are all welcome)
 
 </div>
 
@@ -21,6 +29,24 @@ with *mudarabah*, *musharakah / shirkah*, *murabahah* and *ijarah*; takaful oper
 researchers, auditors and regulators; and every Muslim who wants to know whether their bank account,
 car lease or insurance is halal. That includes Pakistan, the Gulf, Malaysia, Indonesia, Kazakhstan,
 Türkiye, Europe, North America and everywhere else Islamic banking is practised.
+
+## Banking and takaful: the heart of the matter
+
+Both are in **چار مسائل** (Urdu), each reason on its own page.
+
+- **Banking.** The deposit is examined as the bank's *mudarabah* and found to have
+  [six reasons for fasad](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/s065/), beginning with the total capital being unknown
+  and not all present in cash; then [six reasons for the fasad of the bank's *shirkah*](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/s102/).
+  The banks' two profit-distribution methods, [daily product](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/s143/) and
+  [monthly average balance](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/s188/), are refuted as contrary to the basic rule of
+  profit in *shirkah* and *mudarabah*, and [an alternative is offered](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/s126/).
+- **Takaful.** The prevailing *waqf* model is found impermissible for [seven reasons](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/s191/),
+  among them the dependence of cash *waqf* on *ta'amul*, the invalidity of a *waqf* for the rich alone, and the
+  rules *al-'ibrah fi al-'uqud lil-ma'ani* and *al-umur bi-maqasidiha*; then [the ruling on the takaful agent](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/s235/).
+
+In English, start with *Bank Ijarah*: [the "security deposit"](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/books/ijara-bunukiya/s009/),
+[who pays when the leased car breaks down](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/books/ijara-bunukiya/s020/), and
+[the charity "penalty" for a late instalment](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/books/ijara-bunukiya/s037/).
 
 ## The method
 
@@ -35,8 +61,8 @@ PDF and Word downloads whose pages match the printed edition.
 
 | Book | Subject | Languages |
 |---|---|---|
-| [«غیر سودی بینکاری» ایک منصفانہ علمی جائزہ](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/)<br>*“Non-Interest Banking”: A Fair Scholarly Review* | The full review, with the endorsements of senior Ulama and Muftis | Urdu · translations in progress |
-| [چار مسائل](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/)<br>*Four Issues* | Banking · Takaful · Digital picture · Currency and *hundi* | Urdu · translations in progress |
+| [«غیر سودی بینکاری» ایک منصفانہ علمی جائزہ](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/)<br>*“Non-Interest Banking”: A Fair Scholarly Review* | The full review, with [fourteen endorsements](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s016/) from senior Ulama, among them Shaykh al-Hadith Mawlana Saleemullah Khan, Mufti Hamidullah Jan and Mufti Habibullah Shaikh (may Allah have mercy on them) | Urdu · translations in progress |
+| [چار مسائل](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/)<br>*Four Issues* | **Banking** · **Takaful** · Digital picture · Currency and *hundi* | Urdu · translations in progress |
 | [اجارہ بنوکیہ](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/books/ijara-bunukiya/)<br>*Bank Ijarah* | The ruling on leasing a car and the like from a bank | Urdu · English · Arabic |
 
 ### A closer look: the digital picture
@@ -82,11 +108,19 @@ on every side of these questions, are held in full respect.
 
 ## Maintainer
 
-Built and maintained by **[Hassan Memon](https://github.com/Hassan-Memon)**. He studied Islamic studies
-and Arabic at Madrasah Ibn e Abbas, Karachi (2011–2018), and holds an advanced qualification in Ifta and
-Fiqh, conducted in Arabic, from Dar ul Iftaa, Jamia Khulafa-e-Rashideen, Karachi (2022–2025). He teaches
-Arabic to international students, and is an AI engineer who builds multi-agent LLM systems,
-retrieval-augmented generation, and a production Arabic and Urdu search platform over classical Arabic texts.
+Built and maintained by **[Hassan Memon](https://github.com/Hassan-Memon)**, who stands in both worlds this
+project needs. He studied Islamic studies and Arabic at Madrasah Ibn e Abbas, Karachi (2011–2018), holds an
+advanced qualification in Ifta and Fiqh, conducted in Arabic, from Dar ul Iftaa, Jamia Khulafa-e-Rashideen,
+Karachi (2022–2025), the Jamia that publishes these books, and teaches Arabic to international students.
+
+As an AI and software engineer with 4+ years in production systems, he has designed and deployed a
+multi-agent LLM system with human-in-the-loop review for a Doha company, led the development of a full-text
+search platform over a large corpus of classical Arabic texts used daily by 100–150 students and scholars,
+and led the backend of a production retrieval-augmented chatbot platform. The AI-assisted Urdu ↔ Arabic ↔
+English translation pipeline behind this library, with its fiqh terminology memory, is his
+*TranslateBook AI*; his open-source infrastructure includes *AgentMesh* (a runtime for LLM agents) and
+*OpenInfer* (a privacy-aware router across local and cloud models). He is open to collaboration with
+madaris, Shariah boards, publishers and research institutions on Arabic and Urdu search, translation and AI.
 
 ---
 
