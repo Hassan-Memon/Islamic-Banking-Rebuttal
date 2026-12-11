@@ -5,13 +5,16 @@ import { BookCard } from "@/components/BookCard";
 import { SearchBox } from "@/components/SearchBox";
 import { getBooksIn, stats } from "@/lib/api";
 import { digits, href, isLang, LANGS, t } from "@/lib/i18n";
+import { openGraph, websiteLd } from "@/lib/seo";
 
 const FEATURE_PATH = { books: "/books/", search: "/search/", method: "/about/", adab: "/about/" } as const;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
+  const d = t(lang);
   return {
+    openGraph: openGraph(lang, "/", { type: "website", images: [{ url: "/og.png", width: 1200, height: 630, alt: d.siteName }] }),
     alternates: {
       canonical: href(lang),
       languages: { ...Object.fromEntries(LANGS.map((l) => [l, href(l)])), "x-default": href("ur") },
@@ -31,17 +34,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     { n: s.arabic, label: d.stats.arabic },
     { n: s.references, label: d.stats.references },
   ];
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: d.siteName,
-    inLanguage: lang,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${href(lang, "/search/")}?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
-  };
+  const jsonLd = { "@context": "https://schema.org", ...websiteLd(lang) };
 
   return (
     <>

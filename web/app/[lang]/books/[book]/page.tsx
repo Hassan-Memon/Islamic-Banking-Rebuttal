@@ -13,7 +13,7 @@ import {
 } from "@/lib/api";
 import { digits, href, isLang, LANGS, META, t, type Lang } from "@/lib/i18n";
 import { ogImage } from "@/lib/og";
-import { SITE } from "@/lib/site";
+import { bookLd, openGraph } from "@/lib/seo";
 import { bookParts } from "@/lib/units";
 
 type Params = { lang: string; book: string };
@@ -37,14 +37,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const langs = LANGS.filter((l) => book.languages.includes(l));
   return {
     title: bookTitle(book, lang),
-    description: (lang === "ur" ? book.description_ur : "") || bookSubtitle(book, lang) || bookTitle(book, lang),
-    openGraph: { type: "book", title: bookTitle(book, lang), images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] },
+    description: bookDescription(book, lang),
+    openGraph: openGraph(lang, path, { type: "book", title: bookTitle(book, lang), images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] }),
     alternates: {
       canonical: href(lang, path),
       languages: { ...Object.fromEntries(langs.map((l) => [l, href(l, path)])), "x-default": href("ur", path) },
     },
   };
 }
+
+const bookDescription = (book: BookExport, lang: Lang) =>
+  (lang === "ur" ? book.description_ur : "") || bookSubtitle(book, lang) || bookTitle(book, lang);
 
 function size(bytes: number, lang: Lang) {
   const mb = bytes / 2 ** 20;
@@ -91,19 +94,7 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
   const subtitle = bookSubtitle(book, lang);
   const path = `/books/${book.slug}/`;
   const hasParts = bookParts(book).length > 0;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Book",
-    name: bookTitle(book, lang),
-    alternateName: lang === "ur" ? book.title_en || undefined : book.title_ur,
-    inLanguage: lang,
-    url: `${SITE.url}${href(lang, path)}`,
-    author: book.author ? { "@type": "Person", name: personName(book.author, lang) } : undefined,
-    workTranslation: lang === "ur"
-      ? book.languages.filter((l) => l !== "ur").map((l) => ({ "@type": "Book", inLanguage: l, url: `${SITE.url}${href(l, path)}` }))
-      : undefined,
-    translationOfWork: lang !== "ur" ? { "@type": "Book", name: book.title_ur, inLanguage: "ur", url: `${SITE.url}${href("ur", path)}` } : undefined,
-  };
+  const jsonLd = { "@context": "https://schema.org", ...bookLd(book, lang, bookDescription(book, lang), ogImage(book.slug, lang).url) };
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
