@@ -51,7 +51,7 @@ the *'illah* of the prohibition even if the screen image is a new, fifth kind, t
 ## The author
 
 **Hazrat Mawlana Mufti Ahmad Mumtaz Sahib** (may Allah preserve him) is the *tilmidh rashid*
-(distinguished student) of **Faqih al-'Asr Hazrat Mawlana Mufti Rashid Ahmad Ludhianvi** (may Allah have
+(distinguished student) of **Mufti-e-Azam Hazrat Mawlana Mufti Rashid Ahmad Ludhianvi** (may Allah have
 mercy on him), author of the fatwa collection **أحسن الفتاوى (*Ahsan al-Fatawa*)**, and a *khalifah mujaz*
 of **'Arif billah Hazrat Mawlana Shah Hakim Muhammad Akhtar Sahib** (may Allah illuminate his resting
 place). His books are published by Ta'mir-e-Mu'ashara, Jamia Khulafa-e-Rashideen, Karachi.
@@ -70,6 +70,14 @@ please review a section. Use the **"Send a correction"** button on any page, or 
 **Firm on the issue, respectful to the person.** This repository rebuts the *prevailing practice* of
 Islamic banking openly and on the evidence. It is never an attack on any scholar. All the senior Ulama,
 on every side of these questions, are held in full respect.
+
+## Licence: free for everyone
+
+- **The books' content** (texts, translations, PDF and Word files):
+  **[CC BY-ND 4.0](LICENSE-CONTENT.md)**. Copy, print and share it freely, in any medium, as long as
+  it is **unchanged** and the author is **credited**. This follows the printed books, whose copyright
+  page says «جملہ حقوق … بحق ناشر محفوظ نہیں ہیں».
+- **The software**: **[MIT](LICENSE)**. Reuse it to build a library for other books.
 
 ## Maintainer
 
