@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOutline } from "@/components/BookOutline";
+import { BookMap, BookOutline, hasBookMap } from "@/components/BookOutline";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { ContinueReading } from "@/components/ContinueReading";
 import { AlternateLinks } from "@/components/LanguageMenu";
@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const path = `/books/${book.slug}/`;
   const langs = LANGS.filter((l) => book.languages.includes(l));
   return {
-    title: bookTitle(book, lang),
+    // The main book's title is the site's own name: the layout's «%s | site» would say it twice.
+    title: bookTitle(book, lang) === t(lang).siteName ? { absolute: bookTitle(book, lang) } : bookTitle(book, lang),
     description: bookDescription(book, lang),
     openGraph: openGraph(lang, path, { type: "book", title: bookTitle(book, lang), images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] }),
     alternates: {
@@ -94,6 +95,7 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
   const subtitle = bookSubtitle(book, lang);
   const path = `/books/${book.slug}/`;
   const hasParts = bookParts(book).length > 0;
+  const hasMap = book.reading_mode === "review" && hasBookMap(book);
   const jsonLd = { "@context": "https://schema.org", ...bookLd(book, lang, bookDescription(book, lang), ogImage(book.slug, lang).url) };
 
   return (
@@ -144,9 +146,19 @@ export default async function BookPage({ params }: { params: Promise<Params> }) 
       {book.reading_mode === "dossier" && <DossierLanding book={book} lang={lang} />}
       <Downloads book={book} lang={lang} />
       {book.reading_mode === "review" ? (
-        <div className="mt-10" id="contents">
-          <BookOutline book={book} lang={lang} />
-        </div>
+        hasMap ? (
+          <div className="mt-10" id="contents">
+            <BookMap book={book} lang={lang} />
+            <details className="mt-6 rounded-2xl border border-rule p-5">
+              <summary className="cursor-pointer font-bold text-accent">{d.fullContents(digits(sections.length, lang))}</summary>
+              <div className="mt-4"><BookOutline book={book} lang={lang} bare /></div>
+            </details>
+          </div>
+        ) : (
+          <div className="mt-10" id="contents">
+            <BookOutline book={book} lang={lang} heading />
+          </div>
+        )
       ) : hasParts ? null : (
         <details className="mt-10 rounded-2xl border border-rule p-5" id="contents">
           <summary className="cursor-pointer font-bold text-accent">{d.contents}</summary>

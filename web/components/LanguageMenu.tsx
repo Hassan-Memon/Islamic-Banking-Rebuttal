@@ -15,7 +15,7 @@ export function LanguageMenu({ lang }: { lang: Lang }) {
             lang={l}
             hrefLang={l}
             aria-current={l === lang ? "true" : undefined}
-            className={`rounded-md px-2 leading-8 ${l === lang ? "bg-accent-soft font-bold text-accent" : "text-ink-soft hover:text-accent"} ${l === "en" ? "font-latin" : ""}`}
+            className={`inline-block rounded-md px-2 leading-8 ${l === lang ? "bg-accent-soft font-bold text-accent" : "text-ink-soft hover:text-accent"} ${l === "en" ? "font-latin" : ""}`}
           >
             {META[l].name}
           </Link>

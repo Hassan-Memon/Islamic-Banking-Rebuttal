@@ -2,9 +2,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  chapterTree, countEntries, dossierTree, flatSlugs, fold, matchRange, pickActive, scriptRuns, splitNumbered,
-  type TocSection,
+  chapterTree, countEntries, dossierTree, flatSlugs, fold, matchRange, numberedIssues, pickActive, scriptRuns,
+  splitNumbered, withoutNumber, type TocSection,
 } from "./toc-core.ts";
+
+test("review book: the main مسائل are (۱), (۲) … in sequence; sub-points that restart are skipped", () => {
+  const r = (slug: string, title: string) => ({ slug, title });
+  const found = numberedIssues([
+    r("a", "تمہید"),
+    r("b", "(۱)  ’’یومیہ پیداوار‘‘"),
+    r("c", "أقول"),
+    r("d", "(۲) وزن (Weightage)"),
+    r("e", "(۱) اصل مسئلہ"),          // restarts inside (۲): not a main مسئلہ
+    r("f", "(۲) بعض مالکیہ کا قول"),  // repeats (۲): not the next one
+    r("g", "(3) English digits"),
+  ]);
+  assert.deepEqual([...found], [["b", 1], ["d", 2], ["g", 3]]);
+  assert.equal(withoutNumber("(۳) محدود ذمہ داری"), "محدود ذمہ داری");
+  assert.equal(withoutNumber("تمہید"), "تمہید");
+});
 
 const sec = (slug: string, label: string, o: Partial<TocSection> = {}): TocSection =>
   ({ slug, label, kind: "issue", template: "", parent_slug: null, ...o });

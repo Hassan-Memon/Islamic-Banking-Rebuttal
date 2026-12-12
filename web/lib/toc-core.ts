@@ -106,6 +106,26 @@ export function chapterTree(list: TocSection[], groups: Set<string> = new Set())
   return numberItems(out);
 }
 
+/**
+ * A review book's main مسائل: top-level sections titled «(۱) …», «(۲) …» in an unbroken sequence
+ * from 1. The transcription keeps every heading at one level, so a مسئلہ's own sub-points sit beside
+ * it; counting from 1 and accepting only the next number skips the sub-points that restart their
+ * own numbering («(۱) اصل مسئلہ» inside the eleventh). Takes the Urdu titles; returns slug → number.
+ */
+const PAREN_NUMBER = /^\s*\(\s*([۰-۹٠-٩0-9]+)\s*\)\s*/;
+export function numberedIssues(roots: { slug: string; title: string }[]): Map<string, number> {
+  const out = new Map<string, number>();
+  let want = 1;
+  for (const r of roots) {
+    const m = PAREN_NUMBER.exec(r.title);
+    if (m && Number(toAsciiDigits(m[1])) === want) out.set(r.slug, want++);
+  }
+  return out;
+}
+
+/** «(۳) محدود ذمہ داری» → «محدود ذمہ داری» (the number is shown on its own). */
+export const withoutNumber = (title: string) => title.replace(PAREN_NUMBER, "").trim() || title;
+
 /** Numbers each counted entry by its place since the last group, unless it has its own. */
 export function numberItems(items: TocItem[]): TocItem[] {
   let n = 0;

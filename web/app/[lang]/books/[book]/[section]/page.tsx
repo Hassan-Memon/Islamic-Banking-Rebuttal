@@ -80,7 +80,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const description = strip(first ? blockText(lang, first) : "") || bookTitle(book, lang);
   const title = sectionTitle(section, lang);
   return {
-    title: `${lang === "ur" && section.question_ur ? section.question_ur : title} — ${bookTitle(book, lang)}`,
+    // «section — book | site»: drop « — book» when the book is the site (the main book), not to say it twice.
+    title: bookTitle(book, lang) === t(lang).siteName
+      ? (lang === "ur" && section.question_ur ? section.question_ur : title)
+      : `${lang === "ur" && section.question_ur ? section.question_ur : title} — ${bookTitle(book, lang)}`,
     description: description.slice(0, 155),
     ...(memberOf ? { robots: { index: false, follow: true } } : {}),
     alternates: {

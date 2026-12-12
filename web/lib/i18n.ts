@@ -24,6 +24,9 @@ const URDU_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
 /** Numbers in the digits each language's readers expect. */
+/** A count already in the page's digits («۱», «١» or «1») that is one: for singular labels. */
+const one = (n: string) => /^[1۱١]$/.test(n);
+
 export function digits(n: number | string, lang: Lang): string {
   const set = lang === "ur" ? URDU_DIGITS : lang === "ar" ? ARABIC_DIGITS : null;
   return set ? String(n).replace(/[0-9]/g, (d) => set[Number(d)]) : String(n);
@@ -65,6 +68,12 @@ type Dict = {
   alsoIn: string;
   contents: string;
   issuesOpen: (n: string) => string;
+  /** A row's sub-headings that are not all مسائل (an اقول, a عبارت): counted without calling them issues. */
+  subsOpen: (n: string) => string;
+  /** Book page of a review: the short list of its main parts, and the full contents under it. */
+  inThisBook: string;
+  endorsements: string;
+  fullContents: (n: string) => string;
   /** The side index (components/SideIndex.tsx). Counts take a number: plural forms differ by language. */
   toc: {
     count: (n: number) => string;
@@ -155,7 +164,11 @@ export const DICT: Record<Lang, Dict> = {
     langNames: { ur: "اردو", en: "انگریزی", ar: "عربی" },
     alsoIn: "یہ کتاب ان زبانوں میں بھی:",
     contents: "فہرستِ مضامین",
-    issuesOpen: (n) => `${n} مسائل`,
+    issuesOpen: (n) => (one(n) ? `${n} مسئلہ` : `${n} مسائل`),
+    subsOpen: (n) => (one(n) ? `${n} ذیلی عنوان` : `${n} ذیلی عنوانات`),
+    inThisBook: "اس کتاب میں",
+    endorsements: "تقاریظ",
+    fullContents: (n) => `مکمل فہرستِ مضامین · ${n} عنوانات`,
     toc: {
       count: (n) => `${digits(n, "ur")} ${n === 1 ? "عنوان" : "عنوانات"}`,
       open: "فہرست کھولیں",
@@ -243,7 +256,11 @@ export const DICT: Record<Lang, Dict> = {
     langNames: { ur: "Urdu (original)", en: "English", ar: "Arabic" },
     alsoIn: "This book is also available in:",
     contents: "Contents",
-    issuesOpen: (n) => `${n} issues`,
+    issuesOpen: (n) => (one(n) ? `${n} issue` : `${n} issues`),
+    subsOpen: (n) => (one(n) ? `${n} subsection` : `${n} subsections`),
+    inThisBook: "In this book",
+    endorsements: "Endorsements",
+    fullContents: (n) => `Full contents · ${n} sections`,
     toc: {
       count: (n) => `${n} ${n === 1 ? "entry" : "entries"}`,
       open: "Open contents",
@@ -332,6 +349,10 @@ export const DICT: Record<Lang, Dict> = {
     alsoIn: "هذا الكتاب متاح أيضًا بـ:",
     contents: "فهرس الموضوعات",
     issuesOpen: (n) => `${n} مسألة`,
+    subsOpen: (n) => (one(n) ? "عنوان فرعي واحد" : `${n} عناوين فرعية`),
+    inThisBook: "في هذا الكتاب",
+    endorsements: "التقريظات",
+    fullContents: (n) => `الفهرس الكامل · ${n} عنوانًا`,
     toc: {
       count: (n) => {
         const d = digits(n, "ar");

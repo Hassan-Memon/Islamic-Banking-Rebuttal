@@ -8,6 +8,26 @@ import { arabicDisplay } from "@/lib/normalize";
  *   Markdown tables (| a | b |) inside a block            line breaks within a paragraph
  */
 
+/**
+ * Latin-digit runs joined by - / . : (phone numbers, dates, 2-3). In Urdu or Arabic text the bidi
+ * algorithm treats digits after a letter as Arabic numbers, which a hyphen does not hold together:
+ * "موبائل: 0333-2117851" showed as "2117851-0333". Isolating the run as LTR keeps it as typed.
+ */
+const LTR_RUN = /[0-9]+(?:[-–/.:][0-9]+)+/g;
+
+function plain(text: string, keyBase: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  let i = 0;
+  for (const m of text.matchAll(LTR_RUN)) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(<bdi key={`${keyBase}-n${i++}`} dir="ltr" className="whitespace-nowrap">{m[0]}</bdi>);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   const re = /<ar>([\s\S]*?)<\/ar>|<gloss>([\s\S]*?)<\/gloss>|\*\*([\s\S]*?)\*\*/g;
@@ -15,7 +35,7 @@ function inline(text: string, keyBase: string): ReactNode[] {
   let m: RegExpExecArray | null;
   let i = 0;
   while ((m = re.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m.index > last) out.push(...plain(text.slice(last, m.index), `${keyBase}-p${i}`));
     if (m[1] !== undefined) {
       out.push(
         <span key={`${keyBase}-ar${i++}`} lang="ar" className="font-arabic">
@@ -29,7 +49,7 @@ function inline(text: string, keyBase: string): ReactNode[] {
     }
     last = re.lastIndex;
   }
-  if (last < text.length) out.push(text.slice(last));
+  if (last < text.length) out.push(...plain(text.slice(last), `${keyBase}-p${i}`));
   return out;
 }
 
