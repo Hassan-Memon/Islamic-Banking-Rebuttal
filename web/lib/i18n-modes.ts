@@ -36,6 +36,14 @@ type ModeDict = {
   itemsTitle: (n: string) => string;
   itemOf: (i: string, n: string) => string;
   inThisItem: string;
+  // questions (lib/questions.ts): the question is the site's wording, the answer is the book's
+  qTitle: string;
+  qIntro: string;
+  qNav: string;
+  qFromBook: string;
+  qReadFull: string;
+  qMore: string;
+  qAll: string;
   // indexes
   masailTitle: string;
   masailIntro: string;
@@ -80,6 +88,13 @@ export const MODES: Record<Lang, ModeDict> = {
     itemsTitle: (n) => `خلافِ شرع امور (${n})`,
     itemOf: (i, n) => `امر ${i} از ${n}`,
     inThisItem: "اس امر کے اجزاء",
+    qTitle: "کیا یہ جائز ہے؟",
+    qIntro: "روزمرہ کے سوالات اور ان کا جواب کتابوں سے۔ سوال ہماری طرف سے ہے؛ جواب مؤلف کے اپنے الفاظ میں، صفحہ نمبر کے ساتھ۔",
+    qNav: "سوالات",
+    qFromBook: "کتاب سے، مؤلف کے الفاظ میں",
+    qReadFull: "پوری بحث پڑھیں",
+    qMore: "اسی موضوع پر مزید",
+    qAll: "تمام سوالات",
     masailTitle: "مسائل کی فہرست",
     masailIntro: "تمام کتب کے مسائل، وجوہ اور خلافِ شرع امور ایک جگہ۔",
     termsTitle: "اصطلاحات",
@@ -120,6 +135,13 @@ export const MODES: Record<Lang, ModeDict> = {
     itemsTitle: (n) => `Points against the Shariah (${n})`,
     itemOf: (i, n) => `Point ${i} of ${n}`,
     inThisItem: "Parts of this point",
+    qTitle: "Is it permissible?",
+    qIntro: "Everyday questions, answered from the books. The question is ours; the answer is the author's own words, with the page.",
+    qNav: "Questions",
+    qFromBook: "From the book, in the author's words",
+    qReadFull: "Read the full discussion",
+    qMore: "More on this",
+    qAll: "All questions",
     masailTitle: "Index of issues",
     masailIntro: "Every issue, reason and point across the books, in one place.",
     termsTitle: "Terms",
@@ -160,6 +182,13 @@ export const MODES: Record<Lang, ModeDict> = {
     itemsTitle: (n) => `الأمور المخالفة للشرع (${n})`,
     itemOf: (i, n) => `الأمر ${i} من ${n}`,
     inThisItem: "أجزاء هذا الأمر",
+    qTitle: "هل هذا جائز؟",
+    qIntro: "أسئلة يومية وجوابها من الكتب. السؤال منّا؛ والجواب بكلام المؤلف نفسه مع رقم الصفحة.",
+    qNav: "الأسئلة",
+    qFromBook: "من الكتاب، بكلام المؤلف",
+    qReadFull: "اقرأ البحث كاملًا",
+    qMore: "المزيد في هذا الموضوع",
+    qAll: "كل الأسئلة",
     masailTitle: "فهرس المسائل",
     masailIntro: "جميع المسائل والوجوه والأمور في الكتب، في مكان واحد.",
     termsTitle: "المصطلحات",

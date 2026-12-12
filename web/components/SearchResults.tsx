@@ -34,6 +34,13 @@ const MAX = 60;
  * People come here with a مسئلہ or a term, not a fragment of a narration. So results are grouped
  * by book, each hit carries its section type (وجہ، قانون، تبصرہ…), and a chip row narrows to one book.
  */
+type Counters = { plausible?: (e: string, o?: { props: Record<string, string> }) => void; umami?: { track: (e: string, d?: Record<string, string>) => void } };
+function noResult(q: string, lang: string) {
+  const w = window as unknown as Counters;
+  w.plausible?.("Search without results", { props: { q, lang } });
+  w.umami?.track("search-without-results", { q, lang });
+}
+
 export function SearchResults({ lang }: { lang: Lang }) {
   const d = DICT[lang];
   const dm = MODES[lang];
@@ -52,6 +59,8 @@ export function SearchResults({ lang }: { lang: Lang }) {
       // Urdu and Arabic pages are indexed in normalised form (lib/normalize.ts); so is the query.
       const res = await pf.search(lang === "en" ? q : normalizeForSearch(q, lang));
       const data = await Promise.all(res.results.slice(0, MAX).map((r) => r.data()));
+      // What readers ask that the books do not answer: counted by the site's analytics, if it has any.
+      if (!cancelled && res.results.length === 0) noResult(q, lang);
       if (!cancelled) {
         setHits(data.map((x) => ({ url: x.url, title: x.meta.title, book: x.meta.book, type: x.meta.type ?? "", excerpt: x.excerpt })));
         setBook(null);
@@ -68,9 +77,16 @@ export function SearchResults({ lang }: { lang: Lang }) {
   return (
     <div className="mt-6">
       <SearchBox key={q} action={`/${lang}/search/`} placeholder={d.searchPlaceholder} button={d.searchButton} initial={q} autoFocus={!q} />
-      {!q && <p className="mt-3 text-xs text-muted">{dm.shortcut.split("/")[0]}<kbd>/</kbd>{dm.shortcut.split("/")[1]}</p>}
+      {!q && <p className="mt-3 text-xs text-muted pointer-coarse:hidden">{dm.shortcut.split("/")[0]}<kbd>/</kbd>{dm.shortcut.split("/")[1]}</p>}
       {unavailable && <p className="mt-6 text-muted">{d.searchUnavailable}</p>}
       {q && hits && <p className="mt-6 text-sm text-muted" aria-live="polite">{d.results(q, hits.length)}</p>}
+      {q && hits?.length === 0 && (
+        <p className="mt-3 text-sm">
+          <a href={`/${lang}/sawalat/`} className="text-accent hover:underline">{dm.qTitle}</a>
+          {" · "}
+          <a href={`/${lang}/masail/`} className="text-accent hover:underline">{dm.masailTitle}</a>
+        </p>
+      )}
 
       {books.length > 1 && (
         <div role="group" aria-label={dm.filterBook} className="mt-3 flex flex-wrap gap-2">

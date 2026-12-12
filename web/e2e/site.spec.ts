@@ -197,3 +197,22 @@ test("figures: Bakr's share steps through, and the balance table is drawn from t
     await expect(chart.locator(".viz-tip")).toHaveText("۲۰/جنوری: ۳،۰۰۰", { timeout: 1000 });
   }).toPass();
 });
+
+test("questions: each answer quotes the author word for word, from the page it links to", async ({ page }) => {
+  await page.goto("/ur/sawalat/");
+  const cards = page.locator("main article");
+  expect(await cards.count()).toBeGreaterThanOrEqual(6);
+  const squash = (s: string) => s.replace(/\s+/g, " ").trim();
+  for (const card of await cards.all()) {
+    const quote = card.locator("blockquote p");
+    if (!(await quote.count())) continue;
+    const first = squash(await quote.first().innerText());
+    const target = await card.getByRole("link").first().getAttribute("href");
+    const book = await page.context().newPage();
+    await book.goto(target!);
+    expect(squash(await book.locator("main").innerText())).toContain(first);
+    await book.close();
+  }
+  await page.goto("/ur/");
+  await expect(page.locator("section[aria-labelledby=home-questions] article")).toHaveCount(6);
+});

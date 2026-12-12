@@ -54,6 +54,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const d = t(lang);
   const nav = [
     { href: href(lang), label: d.nav.home },
+    { href: href(lang, "/sawalat/"), label: m(lang).qNav },
     { href: href(lang, "/books/"), label: d.nav.books },
     { href: href(lang, "/masail/"), label: m(lang).masailTitle },
     { href: href(lang, "/istilahat/"), label: m(lang).termsTitle },
@@ -78,27 +79,30 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </a>
         <header className="sticky top-0 z-30 border-b border-rule bg-paper/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-2">
-            <Link href={href(lang)} aria-label={d.siteName} className="flex items-center gap-2 text-lg font-bold text-accent whitespace-nowrap">
-              <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+            {/* The name may take two lines rather than push the controls off the screen (the English name is long). */}
+            <Link href={href(lang)} aria-label={d.siteName} className="flex min-w-0 items-center gap-2 text-lg font-bold leading-snug text-accent">
+              <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
                 <path d="M16 2l3.5 6.5L26 6l-2.5 6.5L30 16l-6.5 3.5L26 26l-6.5-2.5L16 30l-3.5-6.5L6 26l2.5-6.5L2 16l6.5-3.5L6 6l6.5 2.5z" fill="none" stroke="currentColor" strokeWidth="1.6" />
                 <circle cx="16" cy="16" r="4.5" fill="currentColor" />
               </svg>
-              <span className="hidden sm:inline">{d.siteName}</span>
+              <span className="hidden min-w-0 sm:line-clamp-2">{d.siteName}</span>
             </Link>
-            <nav aria-label={d.navLabel} className="hidden md:block">
-              <ul className="flex gap-5 text-ink-soft">
+            {/* From xl up only: below it the seven links share the row badly with the name and the controls. */}
+            <nav aria-label={d.navLabel} className="hidden shrink-0 xl:block">
+              <ul className="flex gap-4 whitespace-nowrap text-ink-soft xl:gap-5">
                 {nav.map((n) => (
                   <li key={n.href}><Link href={n.href} className="hover:text-accent">{n.label}</Link></li>
                 ))}
               </ul>
             </nav>
-            <div className="ms-auto flex items-center gap-3">
+            <div className="ms-auto flex shrink-0 items-center gap-3">
               <LanguageMenu lang={lang} />
               <ReaderControls searchHref={href(lang, "/search/")} />
             </div>
           </div>
-          <nav aria-label={d.navLabel} className="md:hidden border-t border-rule">
-            <ul className="flex justify-around overflow-x-auto whitespace-nowrap text-sm text-ink-soft">
+          {/* Wraps rather than scrolls: a scrolled strip hid its last links on English phones. */}
+          <nav aria-label={d.navLabel} className="xl:hidden border-t border-rule">
+            <ul className="flex flex-wrap justify-center gap-x-1 whitespace-nowrap text-sm text-ink-soft">
               {nav.map((n) => (
                 <li key={n.href}><Link href={n.href} className="block px-2 py-1 hover:text-accent">{n.label}</Link></li>
               ))}
