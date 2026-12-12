@@ -229,3 +229,18 @@ test("figures from the author's lists: the twelve وجوہ open their chapters; 
     expect(await page.locator('figure[data-viz="steps"] ol > li').count()).toBeGreaterThanOrEqual(6);
   }
 });
+
+test("sharing: /ur/m/5/ opens «(۵)», and Share copies the heading, book, page and that short link", async ({ page, context, baseURL }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(baseURL!).origin });
+  // No share sheet on a desktop browser: the button copies instead.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "share", { value: undefined, configurable: true }));
+  await page.goto("/ur/m/5/");
+  await expect(page).toHaveURL(/\/books\/ghair-soodi-bankari-munsifana-jaiza-2\/s\d+\/$/);
+  await expect(page.locator("h1")).toContainText("(۵)");
+  await page.getByRole("button", { name: "شیئر کریں" }).click();
+  await expect(page.getByRole("button", { name: "لنک نقل ہو گیا" })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("(۵)");
+  expect(copied).toContain("صفحہ");
+  expect(copied).toMatch(/\/ur\/m\/5\/$/);
+});

@@ -677,3 +677,16 @@ html[lang="en"] .toc-summary-text { line-height: 1.5; }
 @media print {
   .toc, .toc-pill, .toc-summary, .toc-backdrop { display: none !important; }
 }
+
+/* ── Print: one issue, clean, for a notice board ── */
+.print-only { display: none; }
+@media print {
+  @page { margin: 1.6cm 1.4cm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body > header, body > footer, nav, aside, button, [data-pager], [data-page-only]:not(.print-only), #continuation, #continuation-end, .continued, .skip { display: none !important; }
+  .print-only { display: block !important; }
+  main, article, #reader { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  .viz, .card, blockquote { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
