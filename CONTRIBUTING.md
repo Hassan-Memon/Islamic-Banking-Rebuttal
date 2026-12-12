@@ -92,6 +92,13 @@ npm run preview                            # http://localhost:3010
    translations (text + translated reference lines); `publish_book_files <slug>` registers the Word/PDF
    files in `books/<slug>/deliver/` as downloads (copied to `web/public/files/`, git-ignored; files over
    25 MiB must go to R2: `--base-url`).
+   **Which database:** `manage.py` uses `DATABASE_URL` from `backend/.env`, which points at the local Docker
+   Postgres. The live site is built from Neon (the string in the root `.env.local`, also the repository
+   secret `NEON_DATABASE_URL`). To import into production, export it first:
+   `export DATABASE_URL="$(grep '^DATABASE_URL=' .env.local | cut -d= -f2-)"`.
+   **Downloads:** the deploy builds from git, and `web/public/files/` is git-ignored, so files published
+   without `--base-url` work locally only. For the live site, upload them to a file host (e.g. R2) and run
+   `publish_book_files <slug> --base-url …` against Neon.
 6. **Rebuild the site** — `npm run build` (in production `.github/workflows/deploy.yml` rebuilds and deploys on every merge to `main`).
 
 Plan and architecture: `docs/PLAN.md` (kept locally, not in the repository).
