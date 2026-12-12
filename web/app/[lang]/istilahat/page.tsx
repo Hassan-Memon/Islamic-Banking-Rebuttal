@@ -14,6 +14,21 @@ const SHOW = 6;
 
 type Term = { book: BookExport; term: Section; mentions: { book: BookExport; s: Section }[] };
 
+/** No text of its own: a heading over the terms after it, not a term. */
+const isGroup = (s: Section) => !s.blocks.some((b) => b.role !== "heading" && strip(b.text_ur).trim());
+
+/** Terms in runs: each run under the heading before it (none for the first run, or a new book). */
+function segments(terms: Term[]) {
+  const out: { head?: Term; items: Term[] }[] = [];
+  for (const t of terms) {
+    const last = out.at(-1);
+    if (isGroup(t.term)) out.push({ head: t, items: [] });
+    else if (!last || (last.items[0] ?? last.head)!.book !== t.book) out.push({ items: [t] });
+    else last.items.push(t);
+  }
+  return out;
+}
+
 /**
  * Terms are the glossary entries of the primer books (the author's definitions). "Discussed in"
  * lists other sections whose text contains the term's name, after the same letter folding as search.
@@ -59,7 +74,7 @@ export default async function TermsPage({ params }: PageProps<"/[lang]/istilahat
     "@type": "DefinedTermSet",
     name: dm.termsTitle,
     url,
-    hasDefinedTerm: terms.map(({ book, term }) => ({
+    hasDefinedTerm: terms.filter(({ term }) => !isGroup(term)).map(({ book, term }) => ({
       "@type": "DefinedTerm",
       name: sectionTitle(term, lang),
       description: lang === "ur" ? excerpt(term, 300) : undefined,
@@ -82,35 +97,41 @@ export default async function TermsPage({ params }: PageProps<"/[lang]/istilahat
       <nav aria-label={dm.allTerms} className="strip mt-6">
         {terms.map(({ term }) => <a key={term.slug} href={`#${term.slug}`}>{sectionTitle(term, lang)}</a>)}
       </nav>
-      <dl className="mt-8 grid gap-4 md:grid-cols-2">
-        {terms.map(({ book, term, mentions }) => (
-          <div key={term.slug} id={term.slug} className="card p-5">
-            <dt className="text-xl font-bold">
-              <Link prefetch={false} href={link(book, term.slug)} className="text-accent hover:underline">{sectionTitle(term, lang)}</Link>
-            </dt>
-            {lang === "ur" && <dd className="mt-1 text-ink-soft">{excerpt(term, 260)}</dd>}
-            <dd className="mt-1 text-xs text-muted">{bookTitle(book, lang)}</dd>
-            {mentions.length > 0 && (
-              <dd className="mt-3 border-t border-rule pt-2 text-sm">
-                <span className="font-bold">{dm.mentionedIn} ({digits(mentions.length, lang)}): </span>
-                <ul className="mt-1 space-y-0.5">
-                  {mentions.slice(0, SHOW).map(({ book: b, s }) => (
-                    <li key={`${b.slug}/${s.slug}`}>
-                      <Link prefetch={false} className="text-ink-soft hover:text-accent" href={link(b, s.slug)}>{sectionTitle(s, lang)}</Link>
-                      <span className="text-xs text-muted"> · {bookTitle(b, lang)}</span>
-                    </li>
-                  ))}
-                </ul>
-                {mentions.length > SHOW && (
-                  <Link prefetch={false} className="mt-1 inline-block text-accent" href={`${href(lang, "/search/")}?q=${encodeURIComponent(sectionTitle(term, lang))}`}>
-                    + {digits(mentions.length - SHOW, lang)} →
-                  </Link>
+      {segments(terms).map(({ head, items }) => (
+        <section key={head?.term.slug ?? items[0]?.term.slug} aria-labelledby={head ? head.term.slug : undefined} className="mt-8">
+          {/* A term heading with no text of its own («بعض اہم عقودِ معاوضہ کی تعریفات») heads the terms after it. */}
+          {head && <h2 id={head.term.slug} className="mb-3 border-b border-rule pb-1 text-lg font-bold text-ink-soft">{sectionTitle(head.term, lang)}</h2>}
+          <dl className="grid gap-4 md:grid-cols-2">
+            {items.map(({ book, term, mentions }) => (
+              <div key={term.slug} id={term.slug} className="card p-5">
+                <dt className="text-xl font-bold">
+                  <Link prefetch={false} href={link(book, term.slug)} className="text-accent hover:underline">{sectionTitle(term, lang)}</Link>
+                </dt>
+                {lang === "ur" && <dd className="mt-1 text-ink-soft">{excerpt(term, 260)}</dd>}
+                <dd className="mt-1 text-xs text-muted">{bookTitle(book, lang)}</dd>
+                {mentions.length > 0 && (
+                  <dd className="mt-3 border-t border-rule pt-2 text-sm">
+                    <span className="font-bold">{dm.mentionedIn} ({digits(mentions.length, lang)}): </span>
+                    <ul className="mt-1 space-y-0.5">
+                      {mentions.slice(0, SHOW).map(({ book: b, s }) => (
+                        <li key={`${b.slug}/${s.slug}`}>
+                          <Link prefetch={false} className="text-ink-soft hover:text-accent" href={link(b, s.slug)}>{sectionTitle(s, lang)}</Link>
+                          <span className="text-xs text-muted"> · {bookTitle(b, lang)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {mentions.length > SHOW && (
+                      <Link prefetch={false} className="mt-1 inline-block text-accent" href={`${href(lang, "/search/")}?q=${encodeURIComponent(sectionTitle(term, lang))}`}>
+                        + {digits(mentions.length - SHOW, lang)} →
+                      </Link>
+                    )}
+                  </dd>
                 )}
-              </dd>
-            )}
-          </div>
-        ))}
-      </dl>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
     </div>
   );
 }

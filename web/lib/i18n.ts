@@ -73,6 +73,7 @@ type Dict = {
   /** Book page of a review: the short list of its main parts, and the full contents under it. */
   inThisBook: string;
   endorsements: string;
+  otherTopics: string;
   fullContents: (n: string) => string;
   /** The side index (components/SideIndex.tsx). Counts take a number: plural forms differ by language. */
   toc: {
@@ -168,6 +169,7 @@ export const DICT: Record<Lang, Dict> = {
     subsOpen: (n) => (one(n) ? `${n} ذیلی عنوان` : `${n} ذیلی عنوانات`),
     inThisBook: "اس کتاب میں",
     endorsements: "تقاریظ",
+    otherTopics: "دیگر مباحث",
     fullContents: (n) => `مکمل فہرستِ مضامین · ${n} عنوانات`,
     toc: {
       count: (n) => `${digits(n, "ur")} ${n === 1 ? "عنوان" : "عنوانات"}`,
@@ -260,6 +262,7 @@ export const DICT: Record<Lang, Dict> = {
     subsOpen: (n) => (one(n) ? `${n} subsection` : `${n} subsections`),
     inThisBook: "In this book",
     endorsements: "Endorsements",
+    otherTopics: "Further discussions",
     fullContents: (n) => `Full contents · ${n} sections`,
     toc: {
       count: (n) => `${n} ${n === 1 ? "entry" : "entries"}`,
@@ -352,6 +355,7 @@ export const DICT: Record<Lang, Dict> = {
     subsOpen: (n) => (one(n) ? "عنوان فرعي واحد" : `${n} عناوين فرعية`),
     inThisBook: "في هذا الكتاب",
     endorsements: "التقريظات",
+    otherTopics: "مباحث أخرى",
     fullContents: (n) => `الفهرس الكامل · ${n} عنوانًا`,
     toc: {
       count: (n) => {

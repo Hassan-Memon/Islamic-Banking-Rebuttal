@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type BookExport, type OutlineNode, outline, sectionTitle } from "@/lib/api";
+import { type BookExport, chapterOf, type OutlineNode, outline, sectionTitle } from "@/lib/api";
 import { digits, href, t, type Lang } from "@/lib/i18n";
 import { numberedIssues, withoutNumber } from "@/lib/toc-core";
 
@@ -63,7 +63,7 @@ export function BookOutline({ book, lang, current, rootsOnly = false, only, titl
     ? outline(book).filter((n) => keep.has(n.slug)).map((n) => ({ ...n, children: n.children.filter((c) => keep.has(c.slug)) }))
     : outline(book);
   const marks = mainIssues(tree);
-  const currentParent = book.sections.find((s) => s.slug === current)?.parent_slug;
+  const currentParent = current ? chapterOf(book, current) : undefined;
   const link = (slug: string) => href(lang, `/books/${book.slug}/${slug}/`);
 
   const item = (node: OutlineNode) => {
@@ -92,7 +92,7 @@ export function BookOutline({ book, lang, current, rootsOnly = false, only, titl
             </summary>
             <ol className="mt-1 space-y-1 border-s border-rule ps-3">
               {node.children.map((c) => (
-                <li key={c.slug}>
+                <li key={c.slug} className={c.depth === 2 ? "ps-4 text-[0.9rem]" : undefined}>
                   <Link
                     prefetch={false}
                     href={link(c.slug)}
@@ -155,10 +155,23 @@ export function BookOutline({ book, lang, current, rootsOnly = false, only, titl
 
 /**
  * A review book's page, above its full contents: the parts a reader looks for (the introduction,
- * the تقاریظ, each numbered مسئلہ, the appendix) in a dozen rows instead of a hundred and ninety.
+ * the تقاریظ, each numbered مسئلہ, the appendix) in a short list instead of a hundred and ninety rows.
+ * The chapters after the last مسئلہ are one closed row («دیگر مباحث»), so nothing is left out.
  * Null when the book has no numbered مسائل; the page then shows the full contents as before.
  */
 export const hasBookMap = (book: BookExport) => mainIssues(outline(book)).size >= 2;
+
+type Entry = { slug: string; label: string; n?: number; note?: string };
+
+function MapRow({ e, link, lang }: { e: Entry; link: (slug: string) => string; lang: Lang }) {
+  return (
+    <Link prefetch={false} href={link(e.slug)} className="flex items-start gap-3 px-4 py-2 leading-8 hover:bg-accent-soft">
+      {e.n !== undefined ? <Num n={e.n} lang={lang} /> : <span className="inline-block min-w-7" aria-hidden="true" />}
+      <span className={e.n !== undefined ? "font-bold" : ""}>{e.label}</span>
+      {e.note && <span className="text-sm text-muted">({e.note})</span>}
+    </Link>
+  );
+}
 
 export function BookMap({ book, lang }: { book: BookExport; lang: Lang }) {
   const d = t(lang);
@@ -167,37 +180,51 @@ export function BookMap({ book, lang }: { book: BookExport; lang: Lang }) {
   if (marks.size < 2) return null; // hasBookMap
   const link = (slug: string) => href(lang, `/books/${book.slug}/${slug}/`);
   const firstMark = tree.findIndex((n) => marks.has(n.slug));
+  const lastMark = tree.findLastIndex((n) => marks.has(n.slug));
   const firstEnd = tree.findIndex(isEndorsement);
   const lastEnd = tree.findLastIndex(isEndorsement);
   const endorsements = tree.filter(isEndorsement);
+  const entry = (n: OutlineNode, extra: Partial<Entry> = {}): Entry => ({
+    slug: n.slug, label: sectionTitle(n, lang), ...(n.children.length ? { note: digits(n.children.length, lang) } : {}), ...extra,
+  });
 
-  type Entry = { slug: string; label: string; n?: number; note?: string };
-  const entries: Entry[] = [];
+  const head: Entry[] = [];
+  const more: Entry[] = [];
+  const tail: Entry[] = [];
   tree.forEach((node, i) => {
-    const before = i < firstMark;
-    // Before the تقاریظ: only headings with sections of their own (the printed contents page and
-    // the تمہیدی باتیں's loose points stay in the full list). Between them and (۱): every heading.
-    const intro = before && node.kind === "chapter" && !isEndorsement(node)
-      && (firstEnd < 0 || i < firstEnd ? node.children.length > 0 : i > lastEnd);
-    if (intro) entries.push({ slug: node.slug, label: sectionTitle(node, lang) });
-    else if (i === firstEnd) entries.push({ slug: node.slug, label: d.endorsements, note: digits(endorsements.length, lang) });
-    else if (marks.has(node.slug)) entries.push({ slug: node.slug, label: withoutNumber(sectionTitle(node, lang)), n: marks.get(node.slug) });
-    else if (!before && node.kind === "appendix") entries.push({ slug: node.slug, label: sectionTitle(node, lang) });
+    if (i < firstMark) {
+      // Before the تقاریظ: only headings with sections of their own. Between them and (۱): every heading.
+      if (i === firstEnd) head.push({ slug: node.slug, label: d.endorsements, note: digits(endorsements.length, lang) });
+      else if (!isEndorsement(node) && node.kind === "chapter" && (firstEnd < 0 || i < firstEnd ? node.children.length > 0 : i > lastEnd)) head.push(entry(node));
+    } else if (marks.has(node.slug)) {
+      head.push(entry(node, { label: withoutNumber(sectionTitle(node, lang)), n: marks.get(node.slug) }));
+    } else if (node.kind === "appendix") {
+      tail.push(entry(node));
+    } else if (i > lastMark) {
+      more.push(entry(node));
+    }
   });
 
   return (
     <nav aria-labelledby="in-this-book">
       <h2 id="in-this-book" className="mb-3 text-xl font-bold text-accent">{d.inThisBook}</h2>
       <ol className="divide-y divide-rule overflow-hidden rounded-2xl border border-rule bg-paper-2">
-        {entries.map((e) => (
-          <li key={e.slug}>
-            <Link prefetch={false} href={link(e.slug)} className="flex items-start gap-3 px-4 py-2 leading-8 hover:bg-accent-soft">
-              {e.n !== undefined ? <Num n={e.n} lang={lang} /> : <span className="inline-block min-w-7" aria-hidden="true" />}
-              <span className={e.n !== undefined ? "font-bold" : ""}>{e.label}</span>
-              {e.note && <span className="text-sm text-muted">({e.note})</span>}
-            </Link>
+        {head.map((e) => <li key={e.slug}><MapRow e={e} link={link} lang={lang} /></li>)}
+        {more.length > 0 && (
+          <li>
+            <details className="group">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-2 leading-8 hover:bg-accent-soft [&::-webkit-details-marker]:hidden">
+                <span className="inline-grid min-w-7 place-items-center text-muted"><Chevron /></span>
+                <span>{d.otherTopics}</span>
+                <span className="text-sm text-muted">({digits(more.length, lang)})</span>
+              </summary>
+              <ol className="divide-y divide-rule border-t border-rule bg-paper">
+                {more.map((e) => <li key={e.slug}><MapRow e={e} link={link} lang={lang} /></li>)}
+              </ol>
+            </details>
           </li>
-        ))}
+        )}
+        {tail.map((e) => <li key={e.slug}><MapRow e={e} link={link} lang={lang} /></li>)}
       </ol>
     </nav>
   );

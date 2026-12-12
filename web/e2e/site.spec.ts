@@ -100,8 +100,11 @@ test("side index: filter keeps numbers, marks the match, and says when nothing m
   const rows = page.locator("#toc .toc-list > li:not([hidden]) > a");
   expect(await rows.count()).toBeGreaterThan(3);
   await expect(rows.first()).toBeInViewport();
-  await expect(rows.first().locator("mark")).toHaveCount(1);
-  expect(await rows.first().locator(".toc-num").innerText()).not.toBe("۱"); // original numbering kept
+  // A row also stays when only a section under it matches (a مسئلہ whose sub-heading has the word):
+  // the mark is on the first row whose own title matches.
+  const own = page.locator("#toc .toc-list > li:not([hidden]) > a:has(mark)").first();
+  await expect(own.locator("mark")).toHaveCount(1);
+  expect(await own.locator(".toc-num").innerText()).not.toBe("۱"); // original numbering kept
   await filter.fill("qqqq");
   await expect(page.locator("[data-toc-empty]")).toBeVisible();
   await page.locator("[data-toc-clear]").click();
