@@ -17,14 +17,15 @@ function pages(x: Linked, lang: Lang) {
  * (lib/questions.ts checks they are), the page, and a way into the full discussion. `compact` (home
  * page) quotes at most two paragraphs and leaves out the related sections.
  */
-export function QuestionCard({ item, lang, compact = false }: { item: ResolvedQuestion; lang: Lang; compact?: boolean }) {
+export function QuestionCard({ item, lang, compact = false, level = 3 }: { item: ResolvedQuestion; lang: Lang; compact?: boolean; level?: 2 | 3 }) {
+  const H = level === 2 ? "h2" : "h3";
   const d = t(lang);
   const dm = m(lang);
   const quote = compact ? item.quote.slice(0, 2) : item.quote;
   const cut = item.quote.length > quote.length;
   return (
     <article id={item.key} className="card flex flex-col p-5" aria-labelledby={`q-${item.key}`}>
-      <h3 id={`q-${item.key}`} className="text-lg font-bold leading-9">{item.q}</h3>
+      <H id={`q-${item.key}`} className="text-lg font-bold leading-9">{item.q}</H>
       <div className="mt-3 rounded-xl border-s-4 border-accent bg-accent-soft px-4 py-3">
         <p className="text-xs text-muted">{dm.qFromBook}</p>
         <p className="font-bold text-accent">{sectionTitle(item.answer.section, lang)}</p>
@@ -50,7 +51,7 @@ export function QuestionCard({ item, lang, compact = false }: { item: ResolvedQu
           <ul className="mt-1 space-y-1">
             {item.more.map((x) => (
               <li key={`${x.book.slug}/${x.section.slug}`}>
-                <Link prefetch={false} href={link(lang, x)} className="text-ink-soft hover:text-accent">{sectionTitle(x.section, lang)}</Link>
+                <Link prefetch={false} href={link(lang, x)} className="text-ink-soft underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">{sectionTitle(x.section, lang)}</Link>
                 <span className="text-xs text-muted"> · {bookTitle(x.book, lang)}</span>
               </li>
             ))}

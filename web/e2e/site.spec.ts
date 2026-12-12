@@ -30,7 +30,7 @@ test("theme button cycles light → sepia → dark and is remembered", async ({ 
   await page.goto("/ur/");
   await page.evaluate(() => localStorage.setItem("theme", "light"));
   await page.reload();
-  const button = page.getByRole("button", { name: /theme/ });
+  const button = page.getByRole("button", { name: /انداز$/ });
   for (const theme of ["sepia", "dark", "light"]) {
     await button.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

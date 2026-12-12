@@ -9,7 +9,10 @@
         "http://localhost/ur/books/ijara-bunukiya/s021/",
         "http://localhost/en/books/ijara-bunukiya/",
         "http://localhost/ur/masail/",
-        "http://localhost/ur/search/"
+        "http://localhost/ur/search/",
+        "http://localhost/ur/sawalat/",
+        "http://localhost/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s032/",
+        "http://localhost/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s100/"
       ],
       "numberOfRuns": 1,
       "settings": {

@@ -124,6 +124,24 @@ jobs:
           done
           echo "pages: $(find . -name index.html | wc -l)"
 
+      # Lighthouse on the built site (web/lighthouserc.json): a warning, never a blocked deploy. Pull
+      # requests have no book data to build from (checks.yml keeps them off Neon), so it runs here.
+      - name: Lighthouse
+        id: lighthouse
+        working-directory: web
+        continue-on-error: true
+        run: npx lhci autorun
+      - name: Lighthouse result
+        if: steps.lighthouse.outcome == 'failure'
+        run: echo "::warning::Lighthouse budgets not met; see the lighthouse report artifact"
+      - name: Keep the Lighthouse report
+        if: always() && steps.lighthouse.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: web/.lighthouseci
+          retention-days: 30
+
       - name: API log
         if: failure()
         run: cat api.log || true
