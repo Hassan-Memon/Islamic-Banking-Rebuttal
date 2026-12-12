@@ -1,4 +1,5 @@
-import type { Block } from "@/lib/api";
+import { type Block, translationOf } from "@/lib/api";
+import { digits, type Lang } from "@/lib/i18n";
 import { balanceData, balanceRuns, type FigureKind } from "@/lib/figures";
 import { RichText } from "../RichText";
 import { ChartTooltip, FigureStepper } from "./FigureControls";
@@ -22,8 +23,86 @@ const STEP_LABELS = {
   stepOf: "قدم {i} از {n}",
 };
 
-export function Figure({ kind, folded }: { kind: FigureKind; folded: Block[] }) {
+export type ItemLink = { href: string; title: string };
+
+export function Figure({ kind, folded, lang = "ur", links }: { kind: FigureKind; folded: Block[]; lang?: Lang; links?: Map<number, ItemLink> }) {
+  if (kind === "reasons-map") return <ReasonsMap blocks={folded} lang={lang} links={links ?? new Map()} />;
+  if (kind === "steps") return <Steps blocks={folded} lang={lang} />;
   return kind === "profit-share" ? <ProfitShare /> : <MonthlyBalance blocks={folded} />;
+}
+
+/* ── Figures drawn from the blocks' own text, in every language ─────────────────────────── */
+
+const LIST_TEXT = {
+  ur: { kicker: "وضاحتی خاکہ", map: (n: string) => `${n} وجوہ ایک نظر میں`, steps: "معاملہ قدم بہ قدم", open: "تفصیل", note: "ترتیب ویب سائٹ کی ہے؛ ہر خانے کی عبارت مصنف کی ہے، پوری۔" },
+  en: { kicker: "Explanatory figure", map: (n: string) => `The ${n} reasons at a glance`, steps: "The contract, step by step", open: "Details", note: "The layout is the site's; the text in each box is the author's, in full." },
+  ar: { kicker: "شكل توضيحي", map: (n: string) => `الوجوه الـ${n} في نظرة`, steps: "المعاملة خطوةً خطوة", open: "التفصيل", note: "الترتيب من الموقع؛ ونص كل خانة للمؤلف كاملًا." },
+} as const;
+
+/** The paragraph in the reader's language, without its «(n)»: the number is drawn beside it. */
+function itemText(b: Block, lang: Lang) {
+  const text = lang === "ur" ? b.text_ur : translationOf(b, lang)?.text || b.text_ur;
+  return text.trim().replace(/^\(\s*[۰-۹٠-٩0-9]+\s*\)\s*/, "");
+}
+
+/** The paragraph without its opening words when they are the heading just above it (tile ① would say it twice). */
+function afterTitle(text: string, title: string) {
+  const squash = (x: string) => x.replace(/\s+/g, " ").trim();
+  const t = squash(title);
+  const body = squash(text);
+  return t && body.startsWith(t) && body.length > t.length + 2 ? body.slice(t.length).replace(/^[\s:،,؛-]+/, "") : text;
+}
+
+function ListHead({ title, lang }: { title: string; lang: Lang }) {
+  return (
+    <figcaption className="viz-head">
+      <span className="viz-kicker">{LIST_TEXT[lang].kicker}</span>
+      <span className="viz-title">{title}</span>
+    </figcaption>
+  );
+}
+
+function ReasonsMap({ blocks, lang, links }: { blocks: Block[]; lang: Lang; links: Map<number, ItemLink> }) {
+  const t = LIST_TEXT[lang];
+  return (
+    <figure className="viz" data-viz="reasons-map" aria-label={t.map(digits(blocks.length, lang))}>
+      <ListHead title={t.map(digits(blocks.length, lang))} lang={lang} />
+      <ol className="viz-map">
+        {blocks.map((b, i) => {
+          const link = links.get(i + 1);
+          return (
+            <li key={b.id} id={`b-${b.id}`} className="viz-tile">
+              <span className="viz-num" aria-hidden="true">{digits(i + 1, lang)}</span>
+              <div className="min-w-0">
+                {link && <a href={link.href} className="viz-tile-title">{link.title}</a>}
+                <div className="viz-tile-text"><RichText text={link ? afterTitle(itemText(b, lang), link.title) : itemText(b, lang)} /></div>
+                {link && <a href={link.href} className="viz-tile-more" aria-label={`${t.open}: ${link.title}`}>{t.open} ←</a>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="viz-note">{t.note}</p>
+    </figure>
+  );
+}
+
+function Steps({ blocks, lang }: { blocks: Block[]; lang: Lang }) {
+  const t = LIST_TEXT[lang];
+  return (
+    <figure className="viz" data-viz="steps" aria-label={t.steps}>
+      <ListHead title={t.steps} lang={lang} />
+      <ol className="viz-flow">
+        {blocks.map((b, i) => (
+          <li key={b.id} id={`b-${b.id}`}>
+            <span className="viz-num" aria-hidden="true">{digits(i + 1, lang)}</span>
+            <div className="min-w-0"><RichText text={itemText(b, lang)} /></div>
+          </li>
+        ))}
+      </ol>
+      <p className="viz-note">{t.note}</p>
+    </figure>
+  );
 }
 
 function Head({ title, sub }: { title: string; sub?: string }) {

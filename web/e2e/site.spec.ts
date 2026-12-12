@@ -216,3 +216,16 @@ test("questions: each answer quotes the author word for word, from the page it l
   await page.goto("/ur/");
   await expect(page.locator("section[aria-labelledby=home-questions] article")).toHaveCount(6);
 });
+
+test("figures from the author's lists: the twelve وجوہ open their chapters; the contract steps show in every language", async ({ page }) => {
+  await page.goto("/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s032/");
+  const map = page.locator('figure[data-viz="reasons-map"]');
+  await expect(map.locator("ol > li")).toHaveCount(12);
+  await expect(map.locator("a.viz-tile-title")).toHaveCount(12);
+  await map.locator("a.viz-tile-title").first().click();
+  await expect(page.locator("h1")).toContainText("یومیہ پیداوار");
+  for (const l of ["ur", "en", "ar"]) {
+    await page.goto(`/${l}/books/ijara-bunukiya/s068/`);
+    expect(await page.locator('figure[data-viz="steps"] ol > li').count()).toBeGreaterThanOrEqual(6);
+  }
+});

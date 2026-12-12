@@ -13,8 +13,9 @@ import { MarkRead } from "@/components/Progress";
 import { ContinuousReader } from "@/components/ContinuousReader";
 import { SideIndex, TocSummary } from "@/components/SideIndex";
 import { loadPart, PartPage, partMetadata, partSlugs } from "@/components/PartPage";
-import { Figure } from "@/components/figures/Figures";
+import { Figure, type ItemLink } from "@/components/figures/Figures";
 import { withFigures } from "@/lib/figures";
+import { numberedIssues, withoutNumber } from "@/lib/toc-core";
 import { bookToc } from "@/lib/toc";
 import { bookParts, partOf, primerUnit } from "@/lib/units";
 import { m } from "@/lib/i18n-modes";
@@ -119,6 +120,16 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
   const machine = lang !== "ur" && section.blocks.some((b) => translationOf(b, lang)?.status === "machine");
   const otherLangs = langs.filter((l) => l !== lang);
   const link = (slug: string) => href(lang, `/books/${book.slug}/${slug}/`);
+  const figured = withFigures(book.slug, laid, lang);
+  // A map of numbered reasons links each «(k)» to the chapter numbered the same (lib/toc-core.ts).
+  const itemLinks = new Map<number, ItemLink>();
+  if (figured.some((x) => x.kind === "figure" && x.figure === "reasons-map")) {
+    const roots = book.sections.filter((x) => !x.parent_slug);
+    for (const [slug, k] of numberedIssues(roots.map((x) => ({ slug: x.slug, title: x.title_ur })))) {
+      const x = roots.find((r) => r.slug === slug)!;
+      itemLinks.set(k, { href: link(slug), title: withoutNumber(sectionTitle(x, lang)) });
+    }
+  }
   // A book read one part at a time (چار مسائل): the outline is this part's alone, and its last
   // section leads to the next part's page instead of running on into it.
   const inPart = partOf(book, section.slug);
@@ -220,10 +231,10 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
           </header>
 
           <div className="prose-ur mt-4">
-            {/* Explanatory figures (lib/figures.ts) are drawn for the Urdu text they explain. */}
-            {(lang === "ur" ? withFigures(book.slug, laid) : laid.map((l) => ({ kind: "block" as const, ...l }))).map((item) =>
+            {/* Explanatory figures (lib/figures.ts); the number figures are Urdu only, the list figures any language. */}
+            {figured.map((item) =>
               item.kind === "figure"
-                ? <Figure key={item.key} kind={item.figure} folded={item.folded} />
+                ? <Figure key={item.key} kind={item.figure} folded={item.folded} lang={lang} links={itemLinks} />
                 : <BlockView key={item.block.id} block={item.block} mode={item.mode} showLabel={item.showLabel} origin={item.origin} quotationLabel={quotationLabel} lang={lang} labels={labels} />,
             )}
             {isLead && unit && <PrimerUnitBody unit={unit} book={book} lang={lang} labels={labels} quotationLabel={quotationLabel} />}

@@ -8,21 +8,40 @@
  *  - "monthly-balance": a daily balance table (تاریخ | بیلنس), drawn as a chart with the three ways
  *    of reckoning capital the quoted passage names; the table itself stays one click away.
  *    Its numbers are read from the table blocks, never typed here.
+ *  - "reasons-map": the main book's list of the twelve وجوہ (why the banking is not permissible),
+ *    drawn as a map: each numbered paragraph, whole and in the author's words, as a tile that opens
+ *    the chapter numbered the same «(k)». Every language: the text is the block's own.
+ *  - "steps": the dossier's «… کی صورت» lists (how bank مرابحہ and car اجارہ run), as a sequence of
+ *    numbered steps. Every language, the blocks' own text.
+ * Both take the numbered paragraphs after an intro paragraph and draw them in their place; nothing
+ * of the text is left out, so nothing is folded away.
  */
 
-import type { Block } from "./api";
-import { strip } from "./text";
+import type { Block } from "./api.ts";
+import { strip } from "./text.ts";
 
-export type FigureKind = "profit-share" | "monthly-balance";
+export type FigureKind = "profit-share" | "monthly-balance" | "reasons-map" | "steps";
 
 type Rule =
   | { kind: "profit-share"; book: string; after: RegExp }
-  | { kind: "monthly-balance"; table: RegExp };
+  | { kind: "monthly-balance"; table: RegExp }
+  | { kind: "reasons-map" | "steps"; book: string; intro: RegExp };
 
 const RULES: Rule[] = [
   { kind: "profit-share", book: "chaar-masail", after: /^زید اور عمرو نے بیس بیس لاکھ/ },
   { kind: "monthly-balance", table: /^\|\s*تاریخ\s*\|\s*بیلنس\s*\|/ },
+  { kind: "reasons-map", book: "ghair-soodi-bankari-munsifana-jaiza-2", intro: /^مندرجہ ذیل وجوہ کی بنا پر مروجہ اسلامی بینکاری ناجائز/ },
+  { kind: "steps", book: "ijara-bunukiya", intro: /^درج ذیل امور کی پابندی کے ساتھ/ },
 ];
+
+/** Figures drawn from the blocks' own text, so in every language; the others are Urdu only. */
+const ANY_LANG: FigureKind[] = ["reasons-map", "steps"];
+
+/** «(۳) …» → 3; null when the paragraph is not numbered. */
+export function itemNumber(b: Block): number | null {
+  const m = strip(b.text_ur).trim().match(/^\(([۰-۹0-9]+)\)/);
+  return m ? urduNumber(m[1]) : null;
+}
 
 const lead = (b: Block) => strip(b.text_ur).replace(/\s+/g, " ").trim();
 
@@ -35,11 +54,22 @@ export type Item<T> =
  * The section's blocks with figures put in: after a matched block, or in place of a run of
  * consecutive table blocks (the figure then carries those blocks as its "original table").
  */
-export function withFigures<T>(book: string, laid: Laid<T>[]): Item<T>[] {
+export function withFigures<T>(book: string, laid: Laid<T>[], lang = "ur"): Item<T>[] {
   const out: Item<T>[] = [];
+  const allowed = (k: FigureKind) => lang === "ur" || ANY_LANG.includes(k);
   for (let i = 0; i < laid.length; i++) {
     const b = laid[i].block;
-    const table = RULES.find((r) => r.kind === "monthly-balance" && r.table.test(b.text_ur.trim()));
+    const list = RULES.find((r) => (r.kind === "reasons-map" || r.kind === "steps") && r.book === book && allowed(r.kind) && r.intro.test(lead(b)));
+    if (list) {
+      // The intro stays as text; the run of numbered paragraphs «(۱)», «(۲)» … after it becomes the figure.
+      out.push({ kind: "block", ...laid[i] });
+      const items: Block[] = [];
+      while (i + 1 < laid.length && itemNumber(laid[i + 1].block) === items.length + 1) items.push(laid[++i].block);
+      if (items.length >= 2) out.push({ kind: "figure", figure: list.kind, key: `fig-${items[0].id}`, folded: items });
+      else for (const x of items) out.push({ kind: "block", ...laid.find((l) => l.block === x)! });
+      continue;
+    }
+    const table = allowed("monthly-balance") && RULES.find((r) => r.kind === "monthly-balance" && r.table.test(b.text_ur.trim()));
     if (table) {
       const folded: Block[] = [];
       while (i < laid.length && table.kind === "monthly-balance" && table.table.test(laid[i].block.text_ur.trim())) {
@@ -51,7 +81,7 @@ export function withFigures<T>(book: string, laid: Laid<T>[]): Item<T>[] {
       continue;
     }
     out.push({ kind: "block", ...laid[i] });
-    const after = RULES.find((r) => r.kind === "profit-share" && r.book === book && r.after.test(lead(b)));
+    const after = allowed("profit-share") && RULES.find((r) => r.kind === "profit-share" && r.book === book && r.after.test(lead(b)));
     if (after) out.push({ kind: "figure", figure: after.kind, key: `fig-${b.id}`, folded: [] });
   }
   return out;
