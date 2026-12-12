@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 };
 
 // Applies the saved theme/size/translation choice before first paint (no flash). Static, no user input.
-const PREFS_SCRIPT = `try{var d=document.documentElement,t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");d.dataset.theme=t;var s=localStorage.getItem("size");if(s)d.dataset.size=s;var tr=localStorage.getItem("translation");if(tr==="on")tr="en";if(tr)d.dataset.translation=tr;var o=localStorage.getItem("original");if(o)d.dataset.original=o}catch(e){}`;
+const PREFS_SCRIPT = `try{var d=document.documentElement,t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");d.dataset.theme=t;var s=localStorage.getItem("size");if(s)d.dataset.size=s;var tr=localStorage.getItem("translation");if(tr==="on")tr="en";if(tr)d.dataset.translation=tr;var o=localStorage.getItem("original");if(o)d.dataset.original=o;var a=localStorage.getItem("arabic");if(a)d.dataset.arabic=a}catch(e){}`;
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang: raw } = await params;

@@ -17,6 +17,8 @@ import { Figure, type ItemLink } from "@/components/figures/Figures";
 import { withFigures } from "@/lib/figures";
 import { shortNumbers, shortPath } from "@/lib/short";
 import { ShareButton } from "@/components/ShareButton";
+import { GlossaryTerms } from "@/components/GlossaryTerms";
+import { glossaryTerms } from "@/lib/glossary";
 import { numberedIssues, withoutNumber } from "@/lib/toc-core";
 import { bookToc } from "@/lib/toc";
 import { bookParts, partOf, primerUnit } from "@/lib/units";
@@ -31,7 +33,7 @@ import { ogImage } from "@/lib/og";
 import { bookRef, openGraph } from "@/lib/seo";
 import { REVIEWED_TITLE } from "@/lib/quotes";
 import { SITE } from "@/lib/site";
-import { strip } from "@/lib/text";
+import { isLongArabic, strip } from "@/lib/text";
 
 type Params = { lang: string; book: string; section: string };
 
@@ -98,6 +100,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
+const GLOSS_LABELS = { kicker: "اصطلاح", more: "اصطلاحات میں دیکھیں ←" };
+
 export default async function SectionPage({ params }: { params: Promise<Params> }) {
   const part = await maybePart(params);
   if (part) return <PartPage {...part} />;
@@ -120,6 +124,9 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
   const title = sectionTitle(section, lang);
   const url = `${SITE.url}${href(lang, path)}`;
   const short = shortNumbers(book).get(section.slug);
+  const longArabic = section.blocks.some((b) => isLongArabic(b.text_ur, b.role === "arabic"));
+  // Urdu pages: the primer's definitions, where a term first appears (not on the glossary's own pages).
+  const gloss = lang === "ur" && section.template !== "glossary" && section.template !== "term" ? glossaryTerms(await getBooksIn("ur")) : [];
   // What a share or a printed page carries: the author's heading, the book and page, and a link.
   const pageRef = section.page_from ? `، ${d.page} ${digits(section.page_from, lang)}` : "";
   const shareText = `${title}\n— ${bookTitle(book, lang)}${lang === "en" ? pageRef.replace("، ", ", ") : pageRef}`;
@@ -192,6 +199,7 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
     <div className="mx-auto max-w-6xl px-4 py-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <CopyHandler title={`${title} — ${bookTitle(book, lang)}`} copiedLabel={d.copied} />
+      {gloss.length > 0 && <GlossaryTerms terms={gloss} labels={GLOSS_LABELS} />}
       <Breadcrumb items={crumbs} label={d.breadcrumb} />
 
       <div className="mt-4 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -231,6 +239,13 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
                   name="original"
                   label={d.showOriginal}
                   options={[{ value: "off", label: d.translationOff }, { value: "on", label: d.langNames.ur }]}
+                />
+              )}
+              {longArabic && (
+                <DisplayToggle
+                  name="arabic"
+                  label={d.arabicQuotes.label}
+                  options={[{ value: "off", label: d.arabicQuotes.full }, { value: "short", label: d.arabicQuotes.short }]}
                 />
               )}
               <CorrectionLink book={book.slug} section={section.slug} lang={lang} labels={d.correction} />

@@ -105,6 +105,7 @@ type Dict = {
   copy: string;
   copied: string;
   share: { share: string; copied: string; print: string; source: string };
+  arabicQuotes: { label: string; full: string; short: string };
   translationNotice: string;
   staleNotice: string;
   showTranslation: string;
@@ -199,6 +200,7 @@ export const DICT: Record<Lang, Dict> = {
     emptySection: "اس حصے میں ابھی متن شامل نہیں۔",
     copy: "حوالے کے ساتھ نقل کریں",
     copied: "نقل ہو گیا",
+    arabicQuotes: { label: "عربی عبارات", full: "مکمل", short: "مختصر" },
     share: { share: "شیئر کریں", copied: "لنک نقل ہو گیا", print: "پرنٹ", source: "ماخذ" },
     translationNotice: "",
     staleNotice: "",
@@ -293,6 +295,7 @@ export const DICT: Record<Lang, Dict> = {
     emptySection: "No text has been added to this section yet.",
     copy: "Copy with reference",
     copied: "Copied",
+    arabicQuotes: { label: "Arabic quotes", full: "Full", short: "Short" },
     share: { share: "Share", copied: "Link copied", print: "Print", source: "Source" },
     translationNotice: "AI translation from the Urdu, not yet reviewed by a scholar — the Urdu original is authoritative. If you spot a mistake or a better wording, please tell us with “Send a correction”; every suggestion is read.",
     staleNotice: "The Urdu text was corrected after this translation — it may be outdated.",
@@ -393,6 +396,7 @@ export const DICT: Record<Lang, Dict> = {
     emptySection: "لم يُضف نصٌّ إلى هذا القسم بعد.",
     copy: "انسخ مع المرجع",
     copied: "تم النسخ",
+    arabicQuotes: { label: "النصوص العربية", full: "كاملة", short: "مختصرة" },
     share: { share: "مشاركة", copied: "نُسخ الرابط", print: "طباعة", source: "المصدر" },
     translationNotice: "ترجمةٌ آليةٌ عن الأردية بالذكاء الاصطناعي، لم يراجعها بعدُ أحدُ أهل العلم، والأصل الأردي هو المعتمد. إن وجدتَ خطأً أو صياغةً أدق فأرسلها إلينا عبر «إرسال تصحيح»؛ فكلُّ اقتراحٍ يُقرأ.",
     staleNotice: "صُحّح النص الأردي بعد هذه الترجمة — فقد تكون قديمة.",
