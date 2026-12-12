@@ -690,3 +690,23 @@ html[lang="en"] .toc-summary-text { line-height: 1.5; }
   .viz, .card, blockquote { break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; }
 }
+
+/* ── Glossary popovers (components/GlossaryTerms.tsx) ── */
+.gloss-term { font: inherit; color: inherit; background: none; padding: 0; border: 0; border-bottom: 1.5px dotted var(--accent); cursor: help; }
+.gloss-term:hover, .gloss-term:focus-visible { color: var(--accent); }
+.gloss-pop {
+  max-width: min(30rem, calc(100vw - 2rem)); max-height: 70vh; overflow: auto; margin: auto;
+  padding: 1rem 1.25rem; border: 1px solid var(--rule); border-radius: 0.75rem;
+  background: var(--paper); color: var(--ink); line-height: 2; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+}
+.gloss-pop::backdrop { background: rgb(0 0 0 / 0.15); }
+.gloss-kicker { font-size: 0.75rem; color: var(--muted); }
+.gloss-name { font-weight: 700; font-size: 1.15rem; color: var(--accent); }
+.gloss-more { display: inline-block; margin-top: 0.25rem; font-size: 0.85rem; color: var(--accent); }
+@media print { .gloss-term { border: 0; } .gloss-pop { display: none !important; } }
+
+/* ── Long Arabic quotations cut to three lines on request (html[data-arabic="short"]) ── */
+html[data-arabic="short"] [data-arabic-long] {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+@media print { html[data-arabic="short"] [data-arabic-long] { display: block; -webkit-line-clamp: unset; } }

@@ -244,3 +244,22 @@ test("sharing: /ur/m/5/ opens «(۵)», and Share copies the heading, book, page
   expect(copied).toContain("صفحہ");
   expect(copied).toMatch(/\/ur\/m\/5\/$/);
 });
+
+test("study aids: a glossary term opens the author's definition; long Arabic quotes can be cut short", async ({ page }) => {
+  await page.goto("/ur/books/ijara-bunukiya/s010/");
+  const term = page.locator("button.gloss-term", { hasText: "رہن" });
+  await term.click();
+  const pop = page.locator(".gloss-pop:popover-open");
+  await expect(pop).toContainText("کسی شے کو روک کر رکھنا");
+  await expect(pop.getByRole("link")).toHaveAttribute("href", /\/ur\/istilahat\/#s\d+/);
+  await page.keyboard.press("Escape");
+  await expect(pop).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s050/");
+  const quote = page.locator("[data-arabic-long]").first();
+  const full = (await quote.boundingBox())!.height;
+  await page.getByRole("group", { name: "عربی عبارات" }).getByRole("button", { name: "مختصر" }).click();
+  expect((await quote.boundingBox())!.height).toBeLessThan(full);
+  await page.getByRole("group", { name: "عربی عبارات" }).getByRole("button", { name: "مکمل" }).click();
+});
