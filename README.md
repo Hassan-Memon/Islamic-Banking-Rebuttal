@@ -61,8 +61,8 @@ PDF and Word downloads whose pages match the printed edition.
 
 | Book | Subject | Languages |
 |---|---|---|
-| [«غیر سودی بینکاری» ایک منصفانہ علمی جائزہ](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/)<br>*“Non-Interest Banking”: A Fair Scholarly Review* | The full review, with [fourteen endorsements](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s016/) from senior Ulama, among them Shaykh al-Hadith Mawlana Saleemullah Khan, Mufti Hamidullah Jan and Mufti Habibullah Shaikh (may Allah have mercy on them) | Urdu · translations in progress |
-| [چار مسائل](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/chaar-masail/)<br>*Four Issues* | **Banking** · **Takaful** · Digital picture · Currency and *hundi* | Urdu · translations in progress |
+| [«غیر سودی بینکاری» ایک منصفانہ علمی جائزہ](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/books/ghair-soodi-bankari-munsifana-jaiza-2/)<br>*“Non-Interest Banking”: A Fair Scholarly Review* | The full review, with [fourteen endorsements](https://ghair-soodi-bankari.hassan-memon.workers.dev/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s016/) from senior Ulama, among them Shaykh al-Hadith Mawlana Saleemullah Khan, Mufti Hamidullah Jan and Mufti Habibullah Shaikh (may Allah have mercy on them) | Urdu · English · Arabic |
+| [چار مسائل](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/books/chaar-masail/)<br>*Four Issues* | **Banking** · **Takaful** · Digital picture · Currency and *hundi* | Urdu · English · Arabic |
 | [اجارہ بنوکیہ](https://ghair-soodi-bankari.hassan-memon.workers.dev/en/books/ijara-bunukiya/)<br>*Bank Ijarah* | The ruling on leasing a car and the like from a bank | Urdu · English · Arabic |
 
 ### A closer look: the digital picture
@@ -85,9 +85,9 @@ place). His books are published by Ta'mir-e-Mu'ashara, Jamia Khulafa-e-Rashideen
 ## Translations: help wanted
 
 **The Urdu is the original and is authoritative.** The English and Arabic translations are made with AI
-assistance, using a fiqh glossary so that each term is translated the same way on every page. They are
-checked against the original by a second reviewer and marked as such on every page. **They have not yet
-been approved by a scholar.** If you know the fiqh of transactions and read Urdu with Arabic or English,
+assistance, using a fiqh glossary so that each term is translated the same way on every page, and
+checked against the original by a separate AI review pass. Every page says so. **No human scholar has
+reviewed them yet.** If you know the fiqh of transactions and read Urdu with Arabic or English,
 please review a section. Use the **"Send a correction"** button on any page, or open a
 [discussion](https://github.com/Hassan-Memon/Islamic-Banking-Rebuttal/discussions).
 
