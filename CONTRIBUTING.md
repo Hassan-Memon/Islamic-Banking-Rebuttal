@@ -66,6 +66,13 @@ npm run preview                            # http://localhost:3010
 2. **Structure** — `build_structure <slug>` turns pages into sections and blocks (quote / review /
    Arabic / reference). Editors confirm roles in Admin → Sections. It refuses to overwrite once a
    section has left draft status.
+   **Outline from the book's own numbering:** `fix_outline <slug>` prints the nesting the book's
+   numbers imply («(۱)»…«(۱۲)» مسائل take the headings up to the next one; points continuing a
+   parent's numbering join it; an appendix title page takes what follows it; a headed contents page is
+   contents). It changes only `kind` and `parent`, so it is safe on published books and keeps
+   translations; it writes only with `--apply`. Where the last مسئلہ's discussion ends is an editor's
+   call: `--end <slug>` (the main book: `--end s124`). The deploy warns when a book is due a correction
+   (`fix_outline --all --check`).
 3. **Publish** — mark sections *Published*; the site build includes only published sections
    (unless `API_INCLUDE_DRAFTS=1`).
 4. **Translate** (needs `ANTHROPIC_API_KEY` or `ant auth login`; model `claude-opus-5-5`):

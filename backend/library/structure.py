@@ -13,6 +13,8 @@ The result is a *draft* structure: an editor confirms roles and boundaries in th
 import re
 from dataclasses import dataclass, field
 
+from library.outline_fix import Sec, toc_continuations
+
 PRINTED_RE = re.compile(r"<!--\s*printed page:\s*(.*?)\s*-->")
 COMMENT_RE = re.compile(r"<!--.*?-->")
 ORNAMENT_RE = re.compile(r"[﴿﴾«»۞❁✿◆❖]")
@@ -187,6 +189,11 @@ def build_outline(pages: list[tuple[int, str]]) -> list[DraftSection]:
             else:
                 section.blocks.append(DraftBlock(role, body, page_no, page_no, sources=[(page_no, para_no, mode)]))
             first_para_on_page = False
+
+    # A heading on a contents page («ضمیمہ» over the appendix's entries) starts a section of contents lines.
+    drafts = [Sec(str(i), s.title, s.kind, None, [b.text for b in s.blocks]) for i, s in enumerate(sections)]
+    for i in toc_continuations(drafts):
+        sections[int(i)].kind = "toc"
 
     # Everything before the table of contents (cover, imprint, notices) is front matter.
     toc_at = next((i for i, s in enumerate(sections) if s.kind == "toc"), None)

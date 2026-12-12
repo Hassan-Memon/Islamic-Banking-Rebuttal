@@ -96,8 +96,9 @@ export function minutes(sections: Section[]): number {
 
 /** The first plain sentence of a section, for term cards and index rows. */
 export function excerpt(s: Section, max = 180): string {
-  const b = s.blocks.find((x) => x.role !== "heading" && strip(x.text_ur).trim());
-  const text = b ? strip(b.text_ur).replace(/\s+/g, " ").trim() : "";
+  const paras = s.blocks.filter((x) => x.role !== "heading" && strip(x.text_ur).trim()).map((x) => strip(x.text_ur).replace(/\s+/g, " ").trim());
+  // «عقد کی دو قسمیں ہیں:» introduces the list in the next paragraph: the excerpt carries both.
+  const text = paras[0]?.match(/[:：]$/) && paras[1] ? `${paras[0]} ${paras[1]}` : (paras[0] ?? "");
   return text.length > max ? `${text.slice(0, max).replace(/\s\S*$/, "")}…` : text;
 }
 
