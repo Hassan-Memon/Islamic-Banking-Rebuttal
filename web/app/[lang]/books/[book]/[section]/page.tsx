@@ -15,6 +15,8 @@ import { SideIndex, TocSummary } from "@/components/SideIndex";
 import { loadPart, PartPage, partMetadata, partSlugs } from "@/components/PartPage";
 import { Figure, type ItemLink } from "@/components/figures/Figures";
 import { withFigures } from "@/lib/figures";
+import { shortNumbers, shortPath } from "@/lib/short";
+import { ShareButton } from "@/components/ShareButton";
 import { numberedIssues, withoutNumber } from "@/lib/toc-core";
 import { bookToc } from "@/lib/toc";
 import { bookParts, partOf, primerUnit } from "@/lib/units";
@@ -117,6 +119,11 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
   const laid = layoutBlocks(section.blocks);
   const title = sectionTitle(section, lang);
   const url = `${SITE.url}${href(lang, path)}`;
+  const short = shortNumbers(book).get(section.slug);
+  // What a share or a printed page carries: the author's heading, the book and page, and a link.
+  const pageRef = section.page_from ? `، ${d.page} ${digits(section.page_from, lang)}` : "";
+  const shareText = `${title}\n— ${bookTitle(book, lang)}${lang === "en" ? pageRef.replace("، ", ", ") : pageRef}`;
+  const shareUrl = href(lang, short ? shortPath(short) : path);
   const machine = lang !== "ur" && section.blocks.some((b) => translationOf(b, lang)?.status === "machine");
   const otherLangs = langs.filter((l) => l !== lang);
   const link = (slug: string) => href(lang, `/books/${book.slug}/${slug}/`);
@@ -227,6 +234,7 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
                 />
               )}
               <CorrectionLink book={book.slug} section={section.slug} lang={lang} labels={d.correction} />
+              <ShareButton text={shareText} url={shareUrl} labels={d.share} />
             </div>
           </header>
 
@@ -241,6 +249,9 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
             {terms.length > 0 && <GlossaryCards book={book} terms={terms} lang={lang} />}
             {laid.length === 0 && children.length === 0 && <p className="text-muted">{d.emptySection}</p>}
           </div>
+          <p className="print-only mt-6 border-t border-rule pt-2 text-sm" data-page-only="">
+            {d.share.source}: {title} — {bookTitle(book, lang)}{pageRef} · <bdi dir="ltr">{`${SITE.url}${shareUrl}`.replace(/^https?:\/\//, "")}</bdi>
+          </p>
           {mode === "primer" && <MarkRead book={book.slug} slugs={unit && isLead ? [section.slug, ...unit.members.map((x) => x.slug)] : [section.slug]} />}
 
           {children.length > 0 && terms.length === 0 && (
