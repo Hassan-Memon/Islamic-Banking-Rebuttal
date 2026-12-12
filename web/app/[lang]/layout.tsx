@@ -97,7 +97,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             </nav>
             <div className="ms-auto flex shrink-0 items-center gap-3">
               <LanguageMenu lang={lang} />
-              <ReaderControls searchHref={href(lang, "/search/")} />
+              <ReaderControls searchHref={href(lang, "/search/")} labels={d.controls} />
             </div>
           </div>
           {/* Wraps rather than scrolls: a scrolled strip hid its last links on English phones. */}

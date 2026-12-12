@@ -52,7 +52,7 @@ export default async function QuestionsPage({ params }: PageProps<"/[lang]/sawal
         {items.map((x) => <a key={x.key} href={`#${x.key}`}>{x.q}</a>)}
       </nav>
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        {items.map((x) => <QuestionCard key={x.key} item={x} lang={lang} />)}
+        {items.map((x) => <QuestionCard key={x.key} item={x} lang={lang} level={2} />)}
       </div>
     </div>
   );
