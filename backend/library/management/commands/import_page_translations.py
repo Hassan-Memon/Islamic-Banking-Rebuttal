@@ -18,7 +18,8 @@ from library.page_translations import assemble
 from library.structure import _paragraphs, build_outline, COMMENT_RE
 
 PROTECTED = {TranslationStatus.REVIEWED, TranslationStatus.APPROVED}
-MODEL_LABEL = "claude-opus (page files)"
+# The page files name the model that wrote each page (header line 2); a block can span pages.
+MODEL_LABEL = "AI (page files; model per page header)"
 
 
 def _source_count(text: str) -> int:
@@ -90,6 +91,9 @@ class Command(BaseCommand):
             stats["protected"] += 1
             return
         if tr and tr.text == text and tr.cite == cite:
+            if tr.model != MODEL_LABEL and tr.status == TranslationStatus.MACHINE:
+                tr.model = MODEL_LABEL
+                tr.save(update_fields=["model"])
             stats["unchanged"] += 1
             return
         if tr:
