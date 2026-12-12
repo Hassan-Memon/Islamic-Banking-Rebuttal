@@ -111,7 +111,7 @@ def check_page(src: Path, out: Path, lang: str) -> list[str]:
         if lang == "en" and len(ARABIC_SCRIPT.findall(outside)) > 3:
             errors.append(f"¶{i}: Urdu/Arabic letters outside <ar> («{snippet(outside)}»)")
         if lang == "ar":
-            bad = set(URDU_ONLY.findall(COMMENT_RE.sub("", t)))
+            bad = set(URDU_ONLY.findall(AR_RE.sub("", COMMENT_RE.sub("", t))))  # <ar> spans are checked against the source above
             if bad:
                 errors.append(f"¶{i}: Urdu-only letters {''.join(sorted(bad))} («{snippet(t)}»)")
     return errors
