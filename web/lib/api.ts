@@ -114,19 +114,35 @@ export function readableSections(book: BookExport): Section[] {
   return book.sections.filter((s) => s.kind !== "toc" && s.kind !== "front");
 }
 
-export type OutlineNode = Section & { children: Section[] };
+/** A section under a chapter; `depth` 2 sits under another child (shown indented). */
+export type OutlineChild = Section & { depth: 1 | 2 };
+export type OutlineNode = Section & { children: OutlineChild[] };
 
+/**
+ * Chapters with every section under them in reading order. A deeper section (a heading under a
+ * مسئلہ's own heading) joins its chapter at depth 2, so nothing nested more than once disappears.
+ */
 export function outline(book: BookExport): OutlineNode[] {
   const roots: OutlineNode[] = [];
-  const bySlug = new Map<string, OutlineNode>();
+  const home = new Map<string, { root: OutlineNode; depth: number }>();
   for (const s of readableSections(book)) {
-    const node: OutlineNode = { ...s, children: [] };
-    bySlug.set(s.slug, node);
-    const parent = s.parent_slug ? bySlug.get(s.parent_slug) : undefined;
-    if (parent) parent.children.push(s);
-    else roots.push(node);
+    const up = s.parent_slug ? home.get(s.parent_slug) : undefined;
+    if (up) {
+      const depth = up.depth + 1;
+      up.root.children.push({ ...s, depth: depth >= 2 ? 2 : 1 });
+      home.set(s.slug, { root: up.root, depth });
+    } else {
+      const node: OutlineNode = { ...s, children: [] };
+      roots.push(node);
+      home.set(s.slug, { root: node, depth: 0 });
+    }
   }
   return roots;
+}
+
+/** The chapter a section is read under (itself when it is one). */
+export function chapterOf(book: BookExport, slug: string): string | undefined {
+  return outline(book).find((n) => n.slug === slug || n.children.some((c) => c.slug === slug))?.slug;
 }
 
 export function neighbours(book: BookExport, slug: string) {

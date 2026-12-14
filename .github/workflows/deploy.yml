@@ -91,6 +91,14 @@ jobs:
             exit 1
           fi
 
+      - name: Book outlines match their numbering
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          DJANGO_SECRET_KEY: ci-build-only-${{ github.run_id }}
+        # A warning, not a failure: the site still builds; an editor runs fix_outline (CONTRIBUTING.md).
+        run: uv run --no-dev python manage.py fix_outline --all --check || echo "::warning::A book's contents do not follow its own numbering. See the log above and run fix_outline."
+
       # ── Site (Next.js static export + Pagefind) ───────────────────────────
       - uses: actions/setup-node@v4
         with:
@@ -115,6 +123,24 @@ jobs:
             [ -s "$f" ] || { echo "::error::missing $f"; exit 1; }
           done
           echo "pages: $(find . -name index.html | wc -l)"
+
+      # Lighthouse on the built site (web/lighthouserc.json): a warning, never a blocked deploy. Pull
+      # requests have no book data to build from (checks.yml keeps them off Neon), so it runs here.
+      - name: Lighthouse
+        id: lighthouse
+        working-directory: web
+        continue-on-error: true
+        run: npx lhci autorun
+      - name: Lighthouse result
+        if: steps.lighthouse.outcome == 'failure'
+        run: echo "::warning::Lighthouse budgets not met; see the lighthouse report artifact"
+      - name: Keep the Lighthouse report
+        if: always() && steps.lighthouse.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: web/.lighthouseci
+          retention-days: 30
 
       - name: API log
         if: failure()

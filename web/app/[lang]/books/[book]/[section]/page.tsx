@@ -13,8 +13,13 @@ import { MarkRead } from "@/components/Progress";
 import { ContinuousReader } from "@/components/ContinuousReader";
 import { SideIndex, TocSummary } from "@/components/SideIndex";
 import { loadPart, PartPage, partMetadata, partSlugs } from "@/components/PartPage";
-import { Figure } from "@/components/figures/Figures";
+import { Figure, type ItemLink } from "@/components/figures/Figures";
 import { withFigures } from "@/lib/figures";
+import { shortNumbers, shortPath } from "@/lib/short";
+import { ShareButton } from "@/components/ShareButton";
+import { GlossaryTerms } from "@/components/GlossaryTerms";
+import { glossaryTerms } from "@/lib/glossary";
+import { numberedIssues, withoutNumber } from "@/lib/toc-core";
 import { bookToc } from "@/lib/toc";
 import { bookParts, partOf, primerUnit } from "@/lib/units";
 import { m } from "@/lib/i18n-modes";
@@ -28,7 +33,7 @@ import { ogImage } from "@/lib/og";
 import { bookRef, openGraph } from "@/lib/seo";
 import { REVIEWED_TITLE } from "@/lib/quotes";
 import { SITE } from "@/lib/site";
-import { strip } from "@/lib/text";
+import { isLongArabic, strip } from "@/lib/text";
 
 type Params = { lang: string; book: string; section: string };
 
@@ -95,6 +100,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
+const GLOSS_LABELS = { kicker: "اصطلاح", more: "اصطلاحات میں دیکھیں ←" };
+
 export default async function SectionPage({ params }: { params: Promise<Params> }) {
   const part = await maybePart(params);
   if (part) return <PartPage {...part} />;
@@ -116,9 +123,27 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
   const laid = layoutBlocks(section.blocks);
   const title = sectionTitle(section, lang);
   const url = `${SITE.url}${href(lang, path)}`;
+  const short = shortNumbers(book).get(section.slug);
+  const longArabic = section.blocks.some((b) => isLongArabic(b.text_ur, b.role === "arabic"));
+  // Urdu pages: the primer's definitions, where a term first appears (not on the glossary's own pages).
+  const gloss = lang === "ur" && section.template !== "glossary" && section.template !== "term" ? glossaryTerms(await getBooksIn("ur")) : [];
+  // What a share or a printed page carries: the author's heading, the book and page, and a link.
+  const pageRef = section.page_from ? `، ${d.page} ${digits(section.page_from, lang)}` : "";
+  const shareText = `${title}\n— ${bookTitle(book, lang)}${lang === "en" ? pageRef.replace("، ", ", ") : pageRef}`;
+  const shareUrl = href(lang, short ? shortPath(short) : path);
   const machine = lang !== "ur" && section.blocks.some((b) => translationOf(b, lang)?.status === "machine");
   const otherLangs = langs.filter((l) => l !== lang);
   const link = (slug: string) => href(lang, `/books/${book.slug}/${slug}/`);
+  const figured = withFigures(book.slug, laid, lang);
+  // A map of numbered reasons links each «(k)» to the chapter numbered the same (lib/toc-core.ts).
+  const itemLinks = new Map<number, ItemLink>();
+  if (figured.some((x) => x.kind === "figure" && x.figure === "reasons-map")) {
+    const roots = book.sections.filter((x) => !x.parent_slug);
+    for (const [slug, k] of numberedIssues(roots.map((x) => ({ slug: x.slug, title: x.title_ur })))) {
+      const x = roots.find((r) => r.slug === slug)!;
+      itemLinks.set(k, { href: link(slug), title: withoutNumber(sectionTitle(x, lang)) });
+    }
+  }
   // A book read one part at a time (چار مسائل): the outline is this part's alone, and its last
   // section leads to the next part's page instead of running on into it.
   const inPart = partOf(book, section.slug);
@@ -174,6 +199,7 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
     <div className="mx-auto max-w-6xl px-4 py-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <CopyHandler title={`${title} — ${bookTitle(book, lang)}`} copiedLabel={d.copied} />
+      {gloss.length > 0 && <GlossaryTerms terms={gloss} labels={GLOSS_LABELS} />}
       <Breadcrumb items={crumbs} label={d.breadcrumb} />
 
       <div className="mt-4 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -215,21 +241,32 @@ export default async function SectionPage({ params }: { params: Promise<Params> 
                   options={[{ value: "off", label: d.translationOff }, { value: "on", label: d.langNames.ur }]}
                 />
               )}
+              {longArabic && (
+                <DisplayToggle
+                  name="arabic"
+                  label={d.arabicQuotes.label}
+                  options={[{ value: "off", label: d.arabicQuotes.full }, { value: "short", label: d.arabicQuotes.short }]}
+                />
+              )}
               <CorrectionLink book={book.slug} section={section.slug} lang={lang} labels={d.correction} />
+              <ShareButton text={shareText} url={shareUrl} labels={d.share} />
             </div>
           </header>
 
           <div className="prose-ur mt-4">
-            {/* Explanatory figures (lib/figures.ts) are drawn for the Urdu text they explain. */}
-            {(lang === "ur" ? withFigures(book.slug, laid) : laid.map((l) => ({ kind: "block" as const, ...l }))).map((item) =>
+            {/* Explanatory figures (lib/figures.ts); the number figures are Urdu only, the list figures any language. */}
+            {figured.map((item) =>
               item.kind === "figure"
-                ? <Figure key={item.key} kind={item.figure} folded={item.folded} />
+                ? <Figure key={item.key} kind={item.figure} folded={item.folded} lang={lang} links={itemLinks} />
                 : <BlockView key={item.block.id} block={item.block} mode={item.mode} showLabel={item.showLabel} origin={item.origin} quotationLabel={quotationLabel} lang={lang} labels={labels} />,
             )}
             {isLead && unit && <PrimerUnitBody unit={unit} book={book} lang={lang} labels={labels} quotationLabel={quotationLabel} />}
             {terms.length > 0 && <GlossaryCards book={book} terms={terms} lang={lang} />}
             {laid.length === 0 && children.length === 0 && <p className="text-muted">{d.emptySection}</p>}
           </div>
+          <p className="print-only mt-6 border-t border-rule pt-2 text-sm" data-page-only="">
+            {d.share.source}: {title} — {bookTitle(book, lang)}{pageRef} · <bdi dir="ltr">{`${SITE.url}${shareUrl}`.replace(/^https?:\/\//, "")}</bdi>
+          </p>
           {mode === "primer" && <MarkRead book={book.slug} slugs={unit && isLead ? [section.slug, ...unit.members.map((x) => x.slug)] : [section.slug]} />}
 
           {children.length > 0 && terms.length === 0 && (

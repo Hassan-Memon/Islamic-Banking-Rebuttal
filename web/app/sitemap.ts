@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   add("/", [...LANGS], 1);
   add("/books/", [...LANGS], 0.8);
   add("/about/", [...LANGS], 0.5);
+  add("/sawalat/", [...LANGS], 0.9);
   add("/masail/", [...LANGS], 0.8);
   add("/istilahat/", [...LANGS], 0.7);
   for (const b of books) {

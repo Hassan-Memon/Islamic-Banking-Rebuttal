@@ -1,6 +1,7 @@
 import { type Block, translationOf } from "@/lib/api";
 import { type Lang, META } from "@/lib/i18n";
 import { arabicDisplay } from "@/lib/normalize";
+import { isLongArabic } from "@/lib/text";
 import { type QuoteOrigin, quoteOrigins } from "@/lib/quotes";
 import { RichText } from "./RichText";
 
@@ -90,7 +91,7 @@ function Main({ block, lang, labels }: { block: Block; lang: Lang; labels: Block
   if (block.role === "arabic") {
     return (
       <>
-        <p lang="ar" dir="rtl" className="arabic-text" data-copy-text><RichText text={stripAr(block.text_ur)} /></p>
+        <p lang="ar" dir="rtl" className="arabic-text" data-copy-text data-arabic-long={isLongArabic(block.text_ur, true) ? "" : undefined}><RichText text={stripAr(block.text_ur)} /></p>
         {lang === "en" && tr?.text && <p className="gloss" data-copy-text>{tr.text}</p>}
         {cite && <span className="cite" data-copy-cite><RichText text={cite} /></span>}
       </>
@@ -108,7 +109,7 @@ function Main({ block, lang, labels }: { block: Block; lang: Lang; labels: Block
   return (
     <>
       {tr?.stale && <p className="text-xs text-gold">{labels.stale}</p>}
-      <p data-copy-text><RichText text={tr ? tr.text : block.text_ur} /></p>
+      <p data-copy-text data-arabic-long={isLongArabic(tr ? tr.text : block.text_ur) ? "" : undefined}><RichText text={tr ? tr.text : block.text_ur} /></p>
       {cite && <span className="cite" data-copy-cite><RichText text={cite} /></span>}
     </>
   );

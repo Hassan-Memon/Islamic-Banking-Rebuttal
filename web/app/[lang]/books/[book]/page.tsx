@@ -50,6 +50,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 const bookDescription = (book: BookExport, lang: Lang) =>
   (lang === "ur" ? book.description_ur : "") || bookSubtitle(book, lang) || bookTitle(book, lang);
 
+/** PDF first: it opens on any phone; Word is for those who want to edit or reprint. */
+const KIND_ORDER = { pdf: 0, docx: 1 } as const;
+
 function size(bytes: number, lang: Lang) {
   const mb = bytes / 2 ** 20;
   return `${digits(mb >= 10 ? mb.toFixed(0) : mb.toFixed(1), lang)} MB`;
@@ -58,7 +61,7 @@ function size(bytes: number, lang: Lang) {
 function Downloads({ book, lang }: { book: BookExport; lang: Lang }) {
   const d = t(lang);
   if (!book.files.length) return null;
-  const byLang = LANGS.map((l) => ({ l, files: book.files.filter((f) => f.lang === l) })).filter((x) => x.files.length);
+  const byLang = LANGS.map((l) => ({ l, files: book.files.filter((f) => f.lang === l).sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]) })).filter((x) => x.files.length);
   return (
     <section aria-labelledby="downloads" className="mt-8 rounded-2xl border border-rule p-5">
       <h2 id="downloads" className="text-lg font-bold">{d.downloads}</h2>

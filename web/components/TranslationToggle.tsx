@@ -10,7 +10,7 @@ type Option = { value: string; label: string; lang?: string };
  * The text is always in the HTML, so search engines index it; this only changes what is visible.
  * The choice is remembered and applied before first paint (html[data-translation] / [data-original]).
  */
-export function DisplayToggle({ name, label, options }: { name: "translation" | "original"; label: string; options: Option[] }) {
+export function DisplayToggle({ name, label, options }: { name: "translation" | "original" | "arabic"; label: string; options: Option[] }) {
   const value = usePref(name, "off");
   return (
     <div role="group" aria-label={label} className="inline-flex items-center overflow-hidden rounded-md border border-rule text-sm">

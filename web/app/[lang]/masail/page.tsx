@@ -28,7 +28,8 @@ function groups(book: BookExport, lang: Lang) {
     if (!s.parent_slug) out.push({ root: s, items: [] });
     else if (out.length && isKey(book, s)) out.at(-1)!.items.push(s);
   }
-  return out.filter((g) => g.items.length > 0 || isKey(book, g.root));
+  // A تقریظ is an endorsement of the book, not a مسئلہ (its sub-heading is the scholar's name).
+  return out.filter((g) => g.root.template !== "endorsement" && (g.items.length > 0 || isKey(book, g.root)));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/masail">): Promise<Metadata> {

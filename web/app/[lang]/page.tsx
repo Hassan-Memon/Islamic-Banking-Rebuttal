@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookCard } from "@/components/BookCard";
+import { QuestionCard } from "@/components/QuestionCard";
 import { SearchBox } from "@/components/SearchBox";
-import { getBooksIn, stats } from "@/lib/api";
-import { digits, href, isLang, LANGS, t } from "@/lib/i18n";
+import { getBooksIn } from "@/lib/api";
+import { href, isLang, LANGS, t } from "@/lib/i18n";
+import { m } from "@/lib/i18n-modes";
+import { HOME_QUESTIONS, resolveQuestions } from "@/lib/questions";
 import { openGraph, websiteLd } from "@/lib/seo";
 
 const FEATURE_PATH = { books: "/books/", search: "/search/", method: "/about/", adab: "/about/" } as const;
@@ -27,13 +30,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLang(lang)) notFound();
   const d = t(lang);
   const books = await getBooksIn(lang);
-  const s = stats(books);
-  const numbers = [
-    { n: s.books, label: d.stats.books },
-    { n: s.issues, label: d.stats.issues },
-    { n: s.arabic, label: d.stats.arabic },
-    { n: s.references, label: d.stats.references },
-  ];
+  const dm = m(lang);
+  const questions = await resolveQuestions(lang, HOME_QUESTIONS);
   const jsonLd = { "@context": "https://schema.org", ...websiteLd(lang) };
 
   return (
@@ -67,13 +65,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section aria-label={d.statsLabel} className="mx-auto grid max-w-4xl grid-cols-2 gap-4 px-4 py-10 md:grid-cols-4">
-        {numbers.map((x) => (
-          <div key={x.label} className="rounded-xl border border-rule p-4 text-center">
-            <p className="text-3xl font-bold text-accent">{digits(x.n, lang)}</p>
-            <p className="text-sm text-muted">{x.label}</p>
-          </div>
-        ))}
+      {/* Question first: a reader comes with «کیا یہ جائز ہے؟», not with a book's chapter list. */}
+      <section aria-labelledby="home-questions" className="mx-auto max-w-6xl px-4 py-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="home-questions" className="text-2xl font-bold">{dm.qTitle}</h2>
+          <Link href={href(lang, "/sawalat/")} className="text-accent hover:underline">{dm.qAll} ←</Link>
+        </div>
+        <p className="mt-1 text-sm text-muted">{dm.qIntro}</p>
+        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {questions.map((x) => <QuestionCard key={x.key} item={x} lang={lang} compact />)}
+        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4">

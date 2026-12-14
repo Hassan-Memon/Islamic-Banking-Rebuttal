@@ -30,7 +30,7 @@ test("theme button cycles light → sepia → dark and is remembered", async ({ 
   await page.goto("/ur/");
   await page.evaluate(() => localStorage.setItem("theme", "light"));
   await page.reload();
-  const button = page.getByRole("button", { name: /theme/ });
+  const button = page.getByRole("button", { name: /انداز$/ });
   for (const theme of ["sepia", "dark", "light"]) {
     await button.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -100,8 +100,11 @@ test("side index: filter keeps numbers, marks the match, and says when nothing m
   const rows = page.locator("#toc .toc-list > li:not([hidden]) > a");
   expect(await rows.count()).toBeGreaterThan(3);
   await expect(rows.first()).toBeInViewport();
-  await expect(rows.first().locator("mark")).toHaveCount(1);
-  expect(await rows.first().locator(".toc-num").innerText()).not.toBe("۱"); // original numbering kept
+  // A row also stays when only a section under it matches (a مسئلہ whose sub-heading has the word):
+  // the mark is on the first row whose own title matches.
+  const own = page.locator("#toc .toc-list > li:not([hidden]) > a:has(mark)").first();
+  await expect(own.locator("mark")).toHaveCount(1);
+  expect(await own.locator(".toc-num").innerText()).not.toBe("۱"); // original numbering kept
   await filter.fill("qqqq");
   await expect(page.locator("[data-toc-empty]")).toBeVisible();
   await page.locator("[data-toc-clear]").click();
@@ -193,4 +196,70 @@ test("figures: Bakr's share steps through, and the balance table is drawn from t
     await chart.locator(".viz-day").nth(19).hover();
     await expect(chart.locator(".viz-tip")).toHaveText("۲۰/جنوری: ۳،۰۰۰", { timeout: 1000 });
   }).toPass();
+});
+
+test("questions: each answer quotes the author word for word, from the page it links to", async ({ page }) => {
+  await page.goto("/ur/sawalat/");
+  const cards = page.locator("main article");
+  expect(await cards.count()).toBeGreaterThanOrEqual(6);
+  const squash = (s: string) => s.replace(/\s+/g, " ").trim();
+  for (const card of await cards.all()) {
+    const quote = card.locator("blockquote p");
+    if (!(await quote.count())) continue;
+    const first = squash(await quote.first().innerText());
+    const target = await card.getByRole("link").first().getAttribute("href");
+    const book = await page.context().newPage();
+    await book.goto(target!);
+    expect(squash(await book.locator("main").innerText())).toContain(first);
+    await book.close();
+  }
+  await page.goto("/ur/");
+  await expect(page.locator("section[aria-labelledby=home-questions] article")).toHaveCount(6);
+});
+
+test("figures from the author's lists: the twelve وجوہ open their chapters; the contract steps show in every language", async ({ page }) => {
+  await page.goto("/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s032/");
+  const map = page.locator('figure[data-viz="reasons-map"]');
+  await expect(map.locator("ol > li")).toHaveCount(12);
+  await expect(map.locator("a.viz-tile-title")).toHaveCount(12);
+  await map.locator("a.viz-tile-title").first().click();
+  await expect(page.locator("h1")).toContainText("یومیہ پیداوار");
+  for (const l of ["ur", "en", "ar"]) {
+    await page.goto(`/${l}/books/ijara-bunukiya/s068/`);
+    expect(await page.locator('figure[data-viz="steps"] ol > li').count()).toBeGreaterThanOrEqual(6);
+  }
+});
+
+test("sharing: /ur/m/5/ opens «(۵)», and Share copies the heading, book, page and that short link", async ({ page, context, baseURL }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(baseURL!).origin });
+  // No share sheet on a desktop browser: the button copies instead.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "share", { value: undefined, configurable: true }));
+  await page.goto("/ur/m/5/");
+  await expect(page).toHaveURL(/\/books\/ghair-soodi-bankari-munsifana-jaiza-2\/s\d+\/$/);
+  await expect(page.locator("h1")).toContainText("(۵)");
+  await page.getByRole("button", { name: "شیئر کریں" }).click();
+  await expect(page.getByRole("button", { name: "لنک نقل ہو گیا" })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("(۵)");
+  expect(copied).toContain("صفحہ");
+  expect(copied).toMatch(/\/ur\/m\/5\/$/);
+});
+
+test("study aids: a glossary term opens the author's definition; long Arabic quotes can be cut short", async ({ page }) => {
+  await page.goto("/ur/books/ijara-bunukiya/s010/");
+  const term = page.locator("button.gloss-term", { hasText: "رہن" });
+  await term.click();
+  const pop = page.locator(".gloss-pop:popover-open");
+  await expect(pop).toContainText("کسی شے کو روک کر رکھنا");
+  await expect(pop.getByRole("link")).toHaveAttribute("href", /\/ur\/istilahat\/#s\d+/);
+  await page.keyboard.press("Escape");
+  await expect(pop).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/ur/books/ghair-soodi-bankari-munsifana-jaiza-2/s050/");
+  const quote = page.locator("[data-arabic-long]").first();
+  const full = (await quote.boundingBox())!.height;
+  await page.getByRole("group", { name: "عربی عبارات" }).getByRole("button", { name: "مختصر" }).click();
+  expect((await quote.boundingBox())!.height).toBeLessThan(full);
+  await page.getByRole("group", { name: "عربی عبارات" }).getByRole("button", { name: "مکمل" }).click();
 });

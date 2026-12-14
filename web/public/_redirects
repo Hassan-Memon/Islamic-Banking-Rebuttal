@@ -6,3 +6,4 @@
 /search/     /ur/search/         301
 /about       /ur/about/          301
 /about/      /ur/about/          301
+/m/*         /ur/m/:splat        302

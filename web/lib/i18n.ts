@@ -73,6 +73,7 @@ type Dict = {
   /** Book page of a review: the short list of its main parts, and the full contents under it. */
   inThisBook: string;
   endorsements: string;
+  otherTopics: string;
   fullContents: (n: string) => string;
   /** The side index (components/SideIndex.tsx). Counts take a number: plural forms differ by language. */
   toc: {
@@ -103,6 +104,9 @@ type Dict = {
   emptySection: string;
   copy: string;
   copied: string;
+  share: { share: string; copied: string; print: string; source: string };
+  arabicQuotes: { label: string; full: string; short: string };
+  controls: { smaller: string; larger: string; theme: { light: string; sepia: string; dark: string } };
   translationNotice: string;
   staleNotice: string;
   showTranslation: string;
@@ -139,7 +143,7 @@ export const DICT: Record<Lang, Dict> = {
     breadcrumb: "راستہ",
     searchPlaceholder: "کوئی لفظ یا عبارت لکھیں، مثلاً: سیکورٹی ڈپازٹ",
     searchButton: "تلاش کریں",
-    chips: ["مضاربت", "اجارہ", "مرابحہ", "سیکورٹی ڈپازٹ", "التزامِ تصدق", "تکافل", "رأس المال"],
+    chips: ["مضاربت", "اجارہ", "مرابحہ", "سیکورٹی ڈپازٹ", "التزامِ تصدق", "تکافل", "کرنٹ اکاؤنٹ", "رأس المال"],
     stats: { books: "کتب", issues: "مسائل", arabic: "عربی عبارات", references: "حوالہ جات" },
     statsLabel: "اعداد و شمار",
     booksHeading: "کتب",
@@ -168,6 +172,7 @@ export const DICT: Record<Lang, Dict> = {
     subsOpen: (n) => (one(n) ? `${n} ذیلی عنوان` : `${n} ذیلی عنوانات`),
     inThisBook: "اس کتاب میں",
     endorsements: "تقاریظ",
+    otherTopics: "دیگر مباحث",
     fullContents: (n) => `مکمل فہرستِ مضامین · ${n} عنوانات`,
     toc: {
       count: (n) => `${digits(n, "ur")} ${n === 1 ? "عنوان" : "عنوانات"}`,
@@ -196,6 +201,9 @@ export const DICT: Record<Lang, Dict> = {
     emptySection: "اس حصے میں ابھی متن شامل نہیں۔",
     copy: "حوالے کے ساتھ نقل کریں",
     copied: "نقل ہو گیا",
+    controls: { smaller: "متن چھوٹا کریں", larger: "متن بڑا کریں", theme: { light: "روشن انداز", sepia: "سیپیا انداز", dark: "تاریک انداز" } },
+    arabicQuotes: { label: "عربی عبارات", full: "مکمل", short: "مختصر" },
+    share: { share: "شیئر کریں", copied: "لنک نقل ہو گیا", print: "پرنٹ", source: "ماخذ" },
     translationNotice: "",
     staleNotice: "",
     showTranslation: "ترجمہ",
@@ -231,7 +239,7 @@ export const DICT: Record<Lang, Dict> = {
     breadcrumb: "Breadcrumb",
     searchPlaceholder: "Type a word or phrase, e.g. security deposit",
     searchButton: "Search",
-    chips: ["mudarabah", "ijarah", "murabahah", "security deposit", "iltizam al-tasadduq", "takaful", "riba"],
+    chips: ["mudarabah", "ijarah", "murabahah", "security deposit", "iltizam al-tasadduq", "takaful", "current account", "riba"],
     stats: { books: "Books", issues: "Issues", arabic: "Arabic texts", references: "References" },
     statsLabel: "Figures",
     booksHeading: "Books",
@@ -260,6 +268,7 @@ export const DICT: Record<Lang, Dict> = {
     subsOpen: (n) => (one(n) ? `${n} subsection` : `${n} subsections`),
     inThisBook: "In this book",
     endorsements: "Endorsements",
+    otherTopics: "Further discussions",
     fullContents: (n) => `Full contents · ${n} sections`,
     toc: {
       count: (n) => `${n} ${n === 1 ? "entry" : "entries"}`,
@@ -288,6 +297,9 @@ export const DICT: Record<Lang, Dict> = {
     emptySection: "No text has been added to this section yet.",
     copy: "Copy with reference",
     copied: "Copied",
+    controls: { smaller: "Smaller text", larger: "Larger text", theme: { light: "Light theme", sepia: "Sepia theme", dark: "Dark theme" } },
+    arabicQuotes: { label: "Arabic quotes", full: "Full", short: "Short" },
+    share: { share: "Share", copied: "Link copied", print: "Print", source: "Source" },
     translationNotice: "AI translation from the Urdu, not yet reviewed by a scholar — the Urdu original is authoritative. If you spot a mistake or a better wording, please tell us with “Send a correction”; every suggestion is read.",
     staleNotice: "The Urdu text was corrected after this translation — it may be outdated.",
     showTranslation: "Translation",
@@ -323,7 +335,7 @@ export const DICT: Record<Lang, Dict> = {
     breadcrumb: "مسار الصفحة",
     searchPlaceholder: "اكتب كلمة أو عبارة، مثل: التأمين النقدي",
     searchButton: "ابحث",
-    chips: ["المضاربة", "الإجارة", "المرابحة", "التأمين النقدي", "الالتزام بالتصدق", "التكافل", "الربا"],
+    chips: ["المضاربة", "الإجارة", "المرابحة", "التأمين النقدي", "الالتزام بالتصدق", "التكافل", "الحساب الجاري", "الربا"],
     stats: { books: "كتب", issues: "مسائل", arabic: "نصوص عربية", references: "مراجع" },
     statsLabel: "أرقام",
     booksHeading: "الكتب",
@@ -352,6 +364,7 @@ export const DICT: Record<Lang, Dict> = {
     subsOpen: (n) => (one(n) ? "عنوان فرعي واحد" : `${n} عناوين فرعية`),
     inThisBook: "في هذا الكتاب",
     endorsements: "التقريظات",
+    otherTopics: "مباحث أخرى",
     fullContents: (n) => `الفهرس الكامل · ${n} عنوانًا`,
     toc: {
       count: (n) => {
@@ -386,6 +399,9 @@ export const DICT: Record<Lang, Dict> = {
     emptySection: "لم يُضف نصٌّ إلى هذا القسم بعد.",
     copy: "انسخ مع المرجع",
     copied: "تم النسخ",
+    controls: { smaller: "تصغير النص", larger: "تكبير النص", theme: { light: "الوضع الفاتح", sepia: "وضع السيبيا", dark: "الوضع الداكن" } },
+    arabicQuotes: { label: "النصوص العربية", full: "كاملة", short: "مختصرة" },
+    share: { share: "مشاركة", copied: "نُسخ الرابط", print: "طباعة", source: "المصدر" },
     translationNotice: "ترجمةٌ آليةٌ عن الأردية بالذكاء الاصطناعي، لم يراجعها بعدُ أحدُ أهل العلم، والأصل الأردي هو المعتمد. إن وجدتَ خطأً أو صياغةً أدق فأرسلها إلينا عبر «إرسال تصحيح»؛ فكلُّ اقتراحٍ يُقرأ.",
     staleNotice: "صُحّح النص الأردي بعد هذه الترجمة — فقد تكون قديمة.",
     showTranslation: "الترجمة",

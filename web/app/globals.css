@@ -374,6 +374,21 @@ html.continuous [data-pager], html.continuous .chapter-list { display: none; }
 .viz-note { margin-top: 0.6rem; font-size: 0.75rem; color: var(--muted); }
 .viz-anchor { display: block; position: relative; top: -5rem; }
 .viz-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+/* reasons-map and steps (lib/figures.ts): the author's numbered paragraphs, laid out */
+.viz-num { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 999px; background: var(--accent); color: var(--paper); font-weight: 700; line-height: 1; }
+.viz-map { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.viz-tile { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem; border: 1px solid var(--rule); border-radius: 0.6rem; background: var(--paper-2); }
+.viz-tile-title { display: block; font-weight: 700; color: var(--accent); line-height: 1.9; }
+.viz-tile-title:hover, .viz-tile-more:hover { text-decoration: underline; }
+.viz-tile-text { font-size: 0.9rem; color: var(--ink-soft); }
+.viz-tile-text p { margin: 0.25rem 0 0; }
+.viz-tile-more { display: inline-block; margin-top: 0.25rem; font-size: 0.85rem; color: var(--accent); }
+.viz-flow { list-style: none; padding: 0; margin: 0; position: relative; }
+.viz-flow li { display: flex; gap: 0.85rem; align-items: flex-start; position: relative; padding-bottom: 1rem; }
+.viz-flow li:last-child { padding-bottom: 0; }
+/* the line joining one step to the next, under the numbers */
+.viz-flow li:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 1.05rem; top: 2.1rem; bottom: 0; border-inline-start: 2px solid var(--rule); }
+.viz-flow li p { margin: 0.2rem 0 0; }
 .viz-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
 .viz-steps > li { border-top: 1px dashed var(--rule); padding-top: 0.75rem; }
 .viz-steps > li:first-child { border-top: 0; padding-top: 0; }
@@ -662,3 +677,36 @@ html[lang="en"] .toc-summary-text { line-height: 1.5; }
 @media print {
   .toc, .toc-pill, .toc-summary, .toc-backdrop { display: none !important; }
 }
+
+/* ── Print: one issue, clean, for a notice board ── */
+.print-only { display: none; }
+@media print {
+  @page { margin: 1.6cm 1.4cm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body > header, body > footer, nav, aside, button, [data-pager], [data-page-only]:not(.print-only), #continuation, #continuation-end, .continued, .skip { display: none !important; }
+  .print-only { display: block !important; }
+  main, article, #reader { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  .viz, .card, blockquote { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+
+/* ── Glossary popovers (components/GlossaryTerms.tsx) ── */
+.gloss-term { font: inherit; color: inherit; background: none; padding: 0; border: 0; border-bottom: 1.5px dotted var(--accent); cursor: help; }
+.gloss-term:hover, .gloss-term:focus-visible { color: var(--accent); }
+.gloss-pop {
+  max-width: min(30rem, calc(100vw - 2rem)); max-height: 70vh; overflow: auto; margin: auto;
+  padding: 1rem 1.25rem; border: 1px solid var(--rule); border-radius: 0.75rem;
+  background: var(--paper); color: var(--ink); line-height: 2; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+}
+.gloss-pop::backdrop { background: rgb(0 0 0 / 0.15); }
+.gloss-kicker { font-size: 0.75rem; color: var(--muted); }
+.gloss-name { font-weight: 700; font-size: 1.15rem; color: var(--accent); }
+.gloss-more { display: inline-block; margin-top: 0.25rem; font-size: 0.85rem; color: var(--accent); }
+@media print { .gloss-term { border: 0; } .gloss-pop { display: none !important; } }
+
+/* ── Long Arabic quotations cut to three lines on request (html[data-arabic="short"]) ── */
+html[data-arabic="short"] [data-arabic-long] {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+@media print { html[data-arabic="short"] [data-arabic-long] { display: block; -webkit-line-clamp: unset; } }
