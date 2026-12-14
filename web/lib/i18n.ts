@@ -131,8 +131,8 @@ type Dict = {
 
 export const DICT: Record<Lang, Dict> = {
   ur: {
-    siteName: "«غیر سودی بینکاری» ایک منصفانہ علمی جائزہ",
-    tagline: "مفتی احمد ممتاز صاحب کی تحقیقات: مروجہ اسلامی بینکاری کے مسائل پر دلائل کی روشنی میں علمی جائزہ",
+    siteName: "مفتی احمد ممتاز: اسلامی بینکاری، تکافل اور جدید مسائل",
+    tagline: "مفتی احمد ممتاز صاحب کی تحقیقات: مروجہ اسلامی بینکاری، تکافل، ڈیجیٹل تصویر اور کرنسی کے مسائل پر دلائل کی روشنی میں علمی جائزہ",
     skip: "مواد پر جائیں",
     nav: { home: "صفحۂ اول", books: "کتب خانہ", search: "تلاش", about: "تعارف" },
     navLabel: "مرکزی",
@@ -227,10 +227,8 @@ export const DICT: Record<Lang, Dict> = {
     translationsOf: "ترجمے",
   },
   en: {
-    // The main book's title plus the words English readers search for. Pages treat a site name that
-    // starts with a book's title as that book (books/[book] and [section] titles).
-    siteName: "“Non-Interest Banking”: A Fair Scholarly Review of Islamic Banking",
-    tagline: "The research of Mufti Ahmad Mumtaz: a scholarly review, on the evidence, of the issues in prevailing Islamic banking",
+    siteName: "Mufti Ahmad Mumtaz: Islamic Banking, Takaful and Contemporary Fiqh",
+    tagline: "The research of Mufti Ahmad Mumtaz: a scholarly review, on the evidence, of prevailing Islamic banking, takaful, digital pictures and currency exchange",
     skip: "Skip to content",
     nav: { home: "Home", books: "Library", search: "Search", about: "About" },
     navLabel: "Main",
@@ -325,8 +323,8 @@ export const DICT: Record<Lang, Dict> = {
     translationsOf: "Translations",
   },
   ar: {
-    siteName: "«المصرفية غير الربوية»: دراسة علمية منصفة",
-    tagline: "بحوث فضيلة الشيخ المفتي أحمد ممتاز: دراسة علمية لمسائل المصرفية الإسلامية السائدة في ضوء الأدلة",
+    siteName: "المفتي أحمد ممتاز: المصرفية الإسلامية والتكافل والمسائل المعاصرة",
+    tagline: "بحوث فضيلة الشيخ المفتي أحمد ممتاز: دراسة علمية في ضوء الأدلة لمسائل المصرفية الإسلامية السائدة والتكافل والصورة الرقمية والعملات",
     skip: "انتقل إلى المحتوى",
     nav: { home: "الرئيسية", books: "المكتبة", search: "البحث", about: "تعريف" },
     navLabel: "الرئيسية",

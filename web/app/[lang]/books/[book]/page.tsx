@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const path = `/books/${book.slug}/`;
   const langs = LANGS.filter((l) => book.languages.includes(l));
   return {
-    // The site's name starts with the main book's title: the layout's «%s | site» would say it twice.
-    title: t(lang).siteName.startsWith(bookTitle(book, lang)) ? { absolute: t(lang).siteName } : bookTitle(book, lang),
+    // The main book's title is the site's own name: the layout's «%s | site» would say it twice.
+    title: bookTitle(book, lang) === t(lang).siteName ? { absolute: bookTitle(book, lang) } : bookTitle(book, lang),
     description: bookDescription(book, lang),
     openGraph: openGraph(lang, path, { type: "book", title: bookTitle(book, lang), images: [{ ...ogImage(book.slug, lang), alt: bookTitle(book, lang) }] }),
     alternates: {
