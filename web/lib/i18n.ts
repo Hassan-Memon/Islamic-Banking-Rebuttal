@@ -227,7 +227,9 @@ export const DICT: Record<Lang, Dict> = {
     translationsOf: "ترجمے",
   },
   en: {
-    siteName: "“Non-Interest Banking”: A Fair Scholarly Review",
+    // The main book's title plus the words English readers search for. Pages treat a site name that
+    // starts with a book's title as that book (books/[book] and [section] titles).
+    siteName: "“Non-Interest Banking”: A Fair Scholarly Review of Islamic Banking",
     tagline: "The research of Mufti Ahmad Mumtaz: a scholarly review, on the evidence, of the issues in prevailing Islamic banking",
     skip: "Skip to content",
     nav: { home: "Home", books: "Library", search: "Search", about: "About" },

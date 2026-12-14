@@ -86,7 +86,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const title = sectionTitle(section, lang);
   return {
     // «section — book | site»: drop « — book» when the book is the site (the main book), not to say it twice.
-    title: bookTitle(book, lang) === t(lang).siteName
+    title: t(lang).siteName.startsWith(bookTitle(book, lang))
       ? (lang === "ur" && section.question_ur ? section.question_ur : title)
       : `${lang === "ur" && section.question_ur ? section.question_ur : title} — ${bookTitle(book, lang)}`,
     description: description.slice(0, 155),
