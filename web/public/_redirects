@@ -1,4 +1,7 @@
 # Cloudflare Pages redirects. The site moved from /books/… (Urdu only) to /ur/…, /en/…, /ar/….
+# Google Search Console ownership file. Served as a 200 rewrite because html_handling would
+# 307-redirect a real .html file to its extensionless URL, and the check needs no redirect.
+/google7152296a2161cf4e.html  /google7152296a2161cf4e.txt  200
 /            /ur/                302
 /books       /ur/books/          301
 /books/*     /ur/books/:splat    301
