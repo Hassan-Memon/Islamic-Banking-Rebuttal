@@ -263,3 +263,13 @@ test("study aids: a glossary term opens the author's definition; long Arabic quo
   expect((await quote.boundingBox())!.height).toBeLessThan(full);
   await page.getByRole("group", { name: "عربی عبارات" }).getByRole("button", { name: "مکمل" }).click();
 });
+
+test("services page: reached from the footer, in each language, with a contact link", async ({ page }) => {
+  for (const lang of ["ur", "en", "ar"]) {
+    await page.goto(`/${lang}/about/`);
+    await page.locator(`footer a[href="/${lang}/services/"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/${lang}/services/$`));
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("main").getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /linkedin\.com\/in\//);
+  }
+});
