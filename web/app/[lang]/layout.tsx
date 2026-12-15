@@ -7,6 +7,7 @@ import { ReaderControls } from "@/components/ReaderControls";
 import { href, isLang, LANGS, META, t, type Lang } from "@/lib/i18n";
 import { m } from "@/lib/i18n-modes";
 import { URDU_TEXT_FONT } from "@/lib/fonts.generated";
+import { SERVICES } from "@/lib/services";
 import { SITE } from "@/lib/site";
 import "../globals.css";
 
@@ -122,6 +123,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               <p className="font-bold text-ink">{d.footerPages}</p>
               <ul className="mt-2 space-y-1">
                 {nav.map((n) => <li key={n.href}><Link href={n.href} className="hover:text-accent">{n.label}</Link></li>)}
+                <li><Link href={href(lang, "/services/")} className="hover:text-accent">{SERVICES[lang].nav}</Link></li>
               </ul>
             </div>
             <div>
