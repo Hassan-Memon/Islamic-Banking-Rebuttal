@@ -11,7 +11,7 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         author, _ = Person.objects.update_or_create(
             slug="mufti-ahmed-mumtaz",
-            defaults=dict(name_ur="احمد ممتاز", name_en="Mufti Ahmed Mumtaz",
+            defaults=dict(name_ur="احمد ممتاز", name_en="Mufti Ahmad Mumtaz",
                           honorific_prefix_ur="حضرت مولانا مفتی", honorific_suffix_ur="صاحب مدظلہ",
                           display_en="Hazrat Mawlana Mufti Ahmad Mumtaz Sahib (may Allah preserve him)",
                           display_ar="فضيلة الشيخ المفتي أحمد ممتاز حفظه الله"),
